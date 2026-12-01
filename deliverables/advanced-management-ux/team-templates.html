@@ -1,0 +1,494 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>员工与团队分成 · UX 原型</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f7;color:#202b40;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;background:#edf2fb;color:#2858bd;padding:11px 15px;border-radius:9px}button.primary{background:#2c60d4;color:white}button.danger{color:#c34040;background:#fff1f1}button:disabled{opacity:.45;cursor:not-allowed}header{padding:22px 28px;background:#fff;border-bottom:1px solid #e4e9f1;display:flex;justify-content:space-between;align-items:center}header b{font-size:20px}.shell{max-width:1120px;margin:28px auto;display:grid;grid-template-columns:210px 1fr;gap:26px;padding:0 20px}aside button{display:block;width:100%;text-align:left;margin-bottom:8px;background:transparent;color:#58657d}aside button.active{background:#dce7ff;color:#2357bf;font-weight:600}.note{font-size:13px;color:#7a8699;line-height:1.7}h1{font-size:24px;margin:0 0 10px}h2{font-size:18px;margin:0 0 16px}h3{font-size:16px;margin:0 0 12px}p{line-height:1.65;color:#69768b}.toolbar,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.toolbar{margin-bottom:22px}.card{background:white;border:1px solid #e1e7f0;border-radius:14px;padding:22px;margin-bottom:16px}.tag{display:inline-block;background:#edf3ff;color:#3564c3;padding:5px 8px;border-radius:5px;font-size:13px}.avatar{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e5edff;color:#345fc0;margin-right:10px}.muted{color:#7a8699;font-size:14px}.line{padding:16px 0;border-bottom:1px solid #edf0f6}.line:last-child{border:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.summary{background:#f4f7fd;border-radius:9px;padding:14px;margin:15px 0;line-height:1.8}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;margin:15px 0 8px;font-weight:500}input[type=number]{width:95px}input:not([type=checkbox]),select{border:1px solid #d4ddea;border-radius:8px;padding:11px;background:#fff;max-width:100%;color:#263449}input[type=text]{width:100%}.field{display:flex;align-items:center;gap:10px;margin:12px 0}.blue{color:#2b5fc9}.back{padding-left:0;background:transparent}.footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.warning{background:#fff6e7;color:#94651e;padding:14px;border-radius:9px;line-height:1.7;font-size:14px}.overlay{position:fixed;inset:0;background:#12223c66;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}.modal{background:#fff;border-radius:16px;padding:25px;max-width:480px;width:100%;max-height:90vh;overflow:auto}#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#26364c;color:white;border-radius:10px;padding:13px 20px;z-index:20}small{font-size:13px}.check{display:flex;gap:9px;align-items:center;font-weight:400}.empty{text-align:center;padding:30px;color:#8290a5}@media(max-width:700px){header{padding:16px}header b{font-size:17px}.shell{display:block;margin:16px auto;padding:0 14px}aside{display:flex;gap:4px;margin-bottom:20px}aside button{text-align:center;padding:12px 4px}aside .note{display:none}.grid{grid-template-columns:1fr}.card{padding:18px}.toolbar{align-items:flex-start}h1{font-size:21px}.row{flex-wrap:wrap}.actions button{padding:9px 11px}}
+.teamFacts{display:grid;grid-template-columns:80px 1fr;gap:12px;margin:16px 0 0;line-height:1.65}.teamFacts dt{color:#687082}.teamFacts dd{margin:0}</style><header><b>企业工作台 <span class="muted"> / 员工与分成</span></b><span class="tag">交互原型 · 示例数据</span></header><nav class="reviewbar" aria-label="原型评审"><div><button id="sceneTab" aria-pressed="true">交互场景</button><button id="flowTab" aria-pressed="false">路径图</button></div><div id="reviewTools"><button id="mockButton">模拟数据</button><button id="docsButton">开发说明</button></div></nav>
+<section id="flowView" hidden><h1>团队配置路径图</h1><div id="flowRows"></div></section>
+<dialog id="reviewDrawer"><div class="row"><h2 id="drawerTitle"></h2><button id="drawerClose" aria-label="关闭">关闭</button></div><div id="drawerBody"></div></dialog>
+<div class="shell"><aside id="nav"></aside><main id="app"></main></div><div id="portal"></div><script>
+const $=s=>document.querySelector(s);let tab='personal',current=null,editingTemplate=-1;let staff=[{id:1,name:'李晓',rate:60},{id:2,name:'陈晨',rate:55},{id:3,name:'赵敏',rate:50},{id:4,name:'王凯',rate:0},{id:5,name:'刘洋',rate:null}];
+const familyNames = [...'张林黄周吴郑孙许何徐'];
+const givenNames = ['子涵','思远','欣怡','景行','安宁','嘉禾','亦航','清扬','予晴','明轩'];
+let teams=[{name:'华东推广一组',leader:1,members:[2,3],own:60,member:50,bonus:10,view:true,nick:false,orders:12}],templates=[{name:'标准推广模板',own:60,member:50,bonus:10,view:true,nick:false}];const name=id=>staff.find(s=>s.id==id)?.name||'未选择';const used=id=>teams.some(t=>t.leader==id||t.members.includes(+id));function toast(t){$('#toast')?.remove();let e=document.createElement('div');e.id='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}function nav(t){tab=t;render()}function render(){ $('#nav').innerHTML=[['personal','员工列表'],['team','团队管理'],['template','团队规则模板']].map(([v,n])=>`<button class="${tab===v?'active':''}" onclick="nav('${v}')">${n}</button>`).join('')+'<p class="note">比例统一基于订单可分配收益。<br>演示操作仅保存在当前页面。</p>';if(tab==='personal')$('#app').innerHTML=`<div class="toolbar"><div><h1>员工列表</h1><span class="muted">选择员工，查看身份、归属和分成</span></div></div><div class="card">${staff.map(s=>`<div class="line row"><div><span class="avatar">${s.name[0]}</span><b>${s.name}</b> <span class="tag">${used(s.id)?'团队模式':'个人模式'}</span><p class="muted">${used(s.id)?teams.find(t=>t.leader==s.id||t.members.includes(s.id)).name:s.rate==null?'待设置个人分成':'员工 '+s.rate+'% · 企业主 '+(100-s.rate)+'%'}</p></div><button onclick="${used(s.id)?`detail(${teams.findIndex(t=>t.leader==s.id||t.members.includes(s.id))})`:`personal(${s.id})`}">${used(s.id)?'进入团队':'设置分成'}</button></div>`).join('')}</div>`;if(tab==='team') {
+  const cards = teams.map((team, index) => {
+    const permissions = [team.view && '查看成员数据', team.nick && '邀请组员'].filter(Boolean);
+    return `<section class="card"><div class="row"><h2>${esc(team.name)}</h2>
+      <button onclick="detail(${index})">编辑</button></div>
+      <dl class="teamFacts"><dt>组长</dt><dd>${name(team.leader)}</dd>
+      <dt>组员</dt><dd>${team.members.map(name).join('、') || '暂无组员'}</dd>
+      <dt>分成比例</dt><dd>组长出单<br>组长 ${team.own}% · 企业主 ${100-team.own}%<br>
+      组员出单<br>组员 ${team.member}% · 组长 ${team.bonus}% · 企业主 ${100-team.member-team.bonus}%</dd>
+      <dt>已开启权限</dt><dd>${permissions.join('、') || '暂无'}</dd></dl></section>`;
+  }).join('');
+  $('#app').innerHTML = `<div class="toolbar"><h1>团队管理</h1><button onclick="nav('template')">模板设置</button></div>
+    ${cards || '<div class="card empty"><h2>暂无团队</h2><p>点击右上角「模板设置」，选择模板即可创建团队。</p></div>'}`;
+}
+if(tab==='template')$('#app').innerHTML=`<button class="back" onclick="nav('team')">‹ 团队管理</button><div class="toolbar"><div><h1>团队规则模板</h1><span class="muted">复用分成与权限，每次创建独立团队</span></div><button class="primary" onclick="templateForm(-1)">新建模板</button></div><div class="summary">修改模板仅影响后续创建的团队，已有团队保持原设置。</div>${templates.map((t,i)=>`<div class="card"><h2>${esc(t.name)}</h2><p>组长出单 ${t.own}% · 组员出单 ${t.member}% · 所属组长分成 ${t.bonus}%</p><p class="muted">成员数据查看权限：${t.view?'允许':'关闭'} · 邀请组员：${t.nick?'允许':'关闭'}</p><div class="actions"><button class="primary" onclick="create(${i})">用此模板建团队</button><button onclick="templateForm(${i})">编辑模板</button></div></div>`).join('')}`}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function closeModal(){$('#portal').innerHTML=''}function modal(html){$('#portal').innerHTML=`<div class="overlay"><section class="modal" role="dialog" aria-modal="true">${html}</section></div>`}function confirmChange(title,copy,fn){modal(`<h2>${title}</h2><div class="warning">${copy}</div><p>已有订单保留原归属与分成，变更仅用于生效后的新订单。</p><div class="footer"><button onclick="closeModal()">返回修改</button><button class="primary" id="confirm">确认生效</button></div>`);$('#confirm').onclick=()=>{fn();closeModal();toast('设置已生效，已有订单保持原规则')}}function personal(id){let s=staff.find(s=>s.id===id);modal(`<h2>${s.name} · 个人分成</h2><p>设置该员工本人出单后的分配比例</p><label>员工获得</label><div class="field"><input id="rate" type="number" min="0" max="100" step="1" value="${s.rate??''}"> %</div><div id="calc" class="summary"></div><div class="footer"><button onclick="closeModal()">取消</button><button class="primary" id="save">保存设置</button></div>`);let update=()=>$('#calc').textContent=`每 100 元可分配收益：员工 ${$('#rate').value} 元，企业主 ${100-Number($('#rate').value)} 元`;$('#rate').oninput=update;update();$('#save').onclick=()=>{let r=+$('#rate').value;if(!valid(r)||$('#rate').value==='')return toast('请输入 0—100 的整数');confirmChange('确认修改个人分成？',`${s.name}：员工 ${s.rate}% → ${r}%；企业主 ${100-r}%。`,()=>{s.rate=r;render()})}}
+function valid(n){return Number.isInteger(n)&&n>=0&&n<=100}function fields(t){return `<div class="card"><h2>组长本人出单</h2><div class="field">组长获得 <input id="own" type="number" min="0" max="100" value="${t.own}"> %</div><div id="ownCalc" class="summary"></div></div><div class="card"><h2>组员出单</h2><div class="field">出单组员获得 <input id="member" type="number" min="0" max="100" value="${t.member}"> %</div><div class="field">所属组长获得 <input id="bonus" type="number" min="0" max="100" value="${t.bonus}"> %</div><div id="memberCalc" class="summary"></div><span class="muted">仅出单组员参与分成；两项之和不得超过 100%。</span></div><div class="card"><h2>组长管理权限</h2><label class="check"><input id="view" type="checkbox" ${t.view?'checked':''}> 查看成员数据</label><label class="check"><input id="nick" type="checkbox" ${t.nick?'checked':''}> 邀请组员</label><p class="muted">开启后，组长可邀请员工加入团队。</p></div>`}function bindCalc(){let update=()=>{let o=+$('#own').value,m=+$('#member').value,b=+$('#bonus').value;$('#ownCalc').textContent=`每 100 元：组长 ${o} 元 · 企业主 ${100-o} 元`;$('#memberCalc').textContent=m+b>100?'比例合计超过 100%，请调整':`每 100 元：组员 ${m} 元 · 组长 ${b} 元 · 企业主 ${100-m-b} 元`};['own','member','bonus'].forEach(k=>$('#'+k).oninput=update);update()}function read(){let t={};for(let k of ['own','member','bonus']){if($('#'+k).value===''||!valid(+$('#'+k).value)){toast('分成比例请输入 0—100 的整数');return null}t[k]=+$('#'+k).value}if(t.member+t.bonus>100){toast('组员和组长分成合计不得超过 100%');return null}t.view=$('#view').checked;t.nick=$('#nick').checked;return t}
+function nextDefaultTemplateName() {
+  const names = new Set(templates.map(template => template.name));
+  let index = 1;
+  while (names.has(index === 1 ? '团队模板' : '团队模板' + index)) index++;
+  return index === 1 ? '团队模板' : '团队模板' + index;
+}
+function saveTemplateRevision(template, next) {
+  const {own, member, bonus, name, view, nick} = template;
+  if (template.inUse && Object.keys(next).some(key => next[key] !== template[key])) {
+    (template.history ??= []).push({own, member, bonus, name, view, nick, replacedAt: new Date().toISOString()});
+  }
+  Object.assign(template, next);
+}
+function templateForm(i){editingTemplate=i;let t=templates[i]||{name:'',own:60,member:50,bonus:10,view:true,nick:false};$('#app').innerHTML=`<div class="card template-name-row"><label for="templateName">模板名称</label><input id="templateName" type="text" value="${esc(t.name)}" maxlength="24" placeholder="默认：${i<0?nextDefaultTemplateName():esc(t.name)}"></div>${fields(t)}<div class="footer"><button onclick="render()">取消</button><button class="primary" id="saveTemplate">保存模板</button></div>`;bindCalc();$('#saveTemplate').onclick=()=>{let r=read(),n=$('#templateName').value.trim();if(!r)return;r.name=n||(i<0?nextDefaultTemplateName():t.name);if(i<0)templates.push(r);else saveTemplateRevision(t,r);render();toast('模板已保存，已有团队不受影响')}}
+function detail(i){tab='team';render();let t=teams[i];$('#app').innerHTML=`<div class="teamOverview"><div><h1>${esc(t.name)}</h1><span class="muted">${t.orders} 笔已有订单 · ${t.members.length+1} 名成员</span></div></div><section class="card roster">
+  <div class="rosterHeading"><h2>团队成员</h2><button class="rosterToggle" aria-expanded="false" onclick="toggleRoster(this)">管理成员</button></div>
+  <div class="rosterTools duringEdit"><button onclick="addMember(${i})">添加成员</button><button class="duringEdit" onclick="releaseMembers(${i})" ${t.members.length?'':'disabled'}>批量移出组员</button></div>
+  <div class="rosterItem"><span><b>${esc(name(t.leader))}</b> <span class="tag">组长</span></span>
+    <details class="leaderMenu duringEdit"><summary>操作</summary><div class="leaderMenuPanel"><button onclick="changeLeader(${i})" ${t.members.length?'':'disabled'}>更换组长</button><button class="danger" onclick="releaseMembers(${i},${t.leader})">移出组长</button></div></details></div>
+  ${t.members.map(id=>`<div class="rosterItem"><span>${esc(name(id))} <small class="muted">组员</small></span><button class="duringEdit danger" onclick="releaseMembers(${i},${id})">移出</button></div>`).join('')}
+</section><div class="card"><div class="rosterHeading"><h2>分成与权限</h2><button class="rosterToggle" onclick="editTeam(${i})">编辑团队配置</button></div><div class="summary">组长出单：组长 ${t.own}% / 企业主 ${100-t.own}%<br>组员出单：组员 ${t.member}% / 组长 ${t.bonus}% / 企业主 ${100-t.member-t.bonus}%</div><p>成员数据查看权限：${t.view?'允许':'关闭'}<br>邀请组员：${t.nick?'允许':'关闭'}</p></div>`}
+function toggleRoster(button) {
+  const editing = button.closest('.roster').classList.toggle('editing');
+  button.setAttribute('aria-expanded', String(editing));
+  button.textContent = editing ? '完成' : '管理成员';
+}
+function editTeam(i){let t=teams[i];$('#app').innerHTML=`<button class="back" onclick="detail(${i})">返回团队</button><h1>编辑团队配置</h1><p class="noteBanner">本次保存仅更新当前团队的分成和权限。</p><div class="card"><label>团队昵称</label><input id="teamName" type="text" maxlength="24" value="${esc(t.name)}"></div>${fields(t)}<div class="warning">当前团队有 ${t.orders} 笔已有订单。修改后，新订单使用新规则；已有订单继续按原规则结算。</div><div class="footer"><button onclick="detail(${i})">取消</button><button class="primary" id="saveTeam">保存修改</button></div>`;bindCalc();$('#saveTeam').onclick=()=>{let r=read(),n=$('#teamName').value.trim();if(!r)return;if(!n)return toast('请填写团队昵称');confirmChange('确认修改团队规则？',`组长本人出单：${t.own}% → ${r.own}%<br>组员出单：组员 ${t.member}% → ${r.member}%，组长 ${t.bonus}% → ${r.bonus}%。<br>影响范围：组长及 ${t.members.length} 名组员的新订单。`,()=>{Object.assign(t,r,{name:n});detail(i)})}}
+function addMember(index) {
+  openRosterPicker({team: teams[index], teamIndex: index});
+}
+function removeMember(i,id){modal(`<h2>移出 ${name(id)}？</h2><p>移出后恢复个人模式，请设置后续出单分成。</p><div class="field">员工获得 <input id="exitRate" type="number" min="0" max="100" value="${staff.find(s=>s.id===id).rate}"> %</div><div class="warning">已有团队订单继续按原归属和分成结算，新订单使用个人分成。</div><div class="footer"><button onclick="closeModal()">取消</button><button class="primary" id="remove">确认移出</button></div>`);$('#remove').onclick=()=>{let r=+$('#exitRate').value;if($('#exitRate').value===''||!valid(r))return toast('请输入 0—100 的整数');teams[i].members=teams[i].members.filter(x=>x!==id);staff.find(s=>s.id===id).rate=r;closeModal();detail(i);toast('已移出，恢复个人模式')}}function changeLeader(i){let t=teams[i];modal(`<h2>更换组长</h2><p>选择现有组员接任，原组长转为本团队组员。</p><select id="newLeader"><option value="">请选择</option>${t.members.map(id=>`<option value="${id}">${name(id)}</option>`).join('')}</select><div class="warning" style="margin-top:16px">新订单按新角色分成；已有订单保留原组长归属。</div><div class="footer"><button onclick="closeModal()">取消</button><button class="primary" id="swap">确认更换</button></div>`);$('#swap').onclick=()=>{let id=+$('#newLeader').value;if(!id)return toast('请选择新组长');t.members=t.members.filter(x=>x!==id);t.members.push(t.leader);t.leader=id;closeModal();detail(i);toast('组长已更换')}}render();
+</script></html>
+<style>
+body{background:#eceef4;font-size:14px}header{display:none}.shell{max-width:430px;display:block;margin:0 auto;padding:0;min-height:100vh;background:#f5f6fa;box-shadow:0 0 24px #18233b15}aside{display:none!important}main{padding:12px 12px max(12px,env(safe-area-inset-bottom))}h1{font-size:17px;text-align:center;padding:10px 0 20px;margin:0}h2{font-size:15px}p{font-size:13px}.card{border:0;border-radius:9px;padding:14px;margin-bottom:12px}.summary{background:#f5f5fd;font-size:13px}.tag{background:#ededff;color:#8585db}button.primary{background:#8586dc}button{font-size:13px;color:#777bd0;background:#f0f0fb;border-radius:6px}.blue{color:#8586dc}.toolbar{margin-bottom:12px}.toolbar h1{text-align:left;padding:8px 0}.footer{position:sticky;bottom:12px;background:#fff;padding:10px;margin:15px -4px 0;border-radius:9px}.footer button{flex:1}.line{padding:13px 0}.muted{font-size:12px}.back{font-size:14px}.mobileTitle{position:relative;text-align:center;height:44px;font-weight:600;padding-top:10px}.mobileTitle button{position:absolute;left:0;top:0;font-size:24px;color:#333;background:none;padding:0 8px}.capsule{position:absolute;right:0;top:5px;border:1px solid #e6e6eb;border-radius:20px;padding:3px 12px;letter-spacing:3px;font-size:12px}.selected{padding:15px;background:#efefff;border:1px solid #e3e3ff;border-radius:9px;margin:7px 0 15px}.selected small{display:block;color:#9295a6;margin-top:5px}.sectionLabel{font-size:12px;color:#9295a0;margin:14px 0 5px}.settingsRow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f0f4;cursor:pointer}.settingsRow:last-child{border:0}.settingsRow span:last-child{color:#9696a2;font-size:12px}.settingGroup{padding:0 14px}.switch{width:42px;height:25px;border-radius:20px;background:#dddfe7;position:relative;cursor:pointer}.switch.on{background:#8586dc}.switch:after{content:'';width:21px;height:21px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;box-shadow:0 1px 3px #0002}.switch.on:after{left:19px}.modeTabs{display:flex;background:#f4f4fa;padding:4px;border-radius:8px;margin:14px 0}.modeTabs button{flex:1;background:none;color:#888}.modeTabs .chosen{background:white;color:#777bd0;box-shadow:0 1px 5px #0001}.grid{grid-template-columns:1fr}.field{justify-content:space-between}input[type=number]{width:85px;text-align:right;color:#777bd0}input:not([type=checkbox]),select{font-size:14px;border-color:#e3e3ef}.warning{font-size:12px}.modal h2{font-size:17px}.modal .footer{position:static}.noteBanner{font-size:12px;color:#858899;line-height:1.7;margin:10px 2px}
+</style><script>
+const originalRender=render,originalDetail=detail,originalTemplateForm=templateForm;let selectedStaff=4;
+function titleBar(title,back='home()'){return `<div class="mobileTitle"><button onclick="${back}" aria-label="返回">‹</button>${title}<span class="capsule">••• ⊙</span></div>`}function selectedCard(){let s=staff.find(x=>x.id===selectedStaff);return `<div class="selected">已选员工<small>${s.name}（ID：${1390+s.id}）</small>${used(s.id)?`<small>团队：${esc(teams.find(t=>t.leader===s.id||t.members.includes(s.id)).name)}</small>`:''}</div>`}function home(){let s=staff.find(x=>x.id===selectedStaff),t=teams.find(t=>t.leader===s.id||t.members.includes(s.id));$('#app').innerHTML=titleBar('员工设置',"nav('personal')")+selectedCard()+`<div class="sectionLabel">项目管理</div><div class="card settingGroup"><div class="settingsRow" onclick="toast('本原型聚焦分成与团队配置')"><span>项目配置</span><span>›</span></div></div><div class="sectionLabel">员工身份</div><div class="card settingGroup"><div class="settingsRow"><span>员工状态</span><span>在职 ›</span></div><div class="settingsRow" onclick="${t?'detail('+teams.indexOf(t)+')':"nav('team')"}"><span>所属团队</span><span>${t?esc(t.name)+' · '+(t.leader===s.id?'组长':'组员'):'未入组 · 管理团队'} ›</span></div></div><div class="sectionLabel">分成与结算</div><div class="card settingGroup"><div class="settingsRow" onclick="${t?`detail(${teams.indexOf(t)})`:'personalMobile()'}"><span>${t?'团队出单分成':'个人出单分成'}</span><span>${t?'在所属团队管理':s.rate==null?'待设置':s.rate+'%'} ›</span></div><div class="settingsRow"><span>结算方式</span><span>线下结算 ›</span></div><div class="settingsRow"><span>收益数据</span><span>关闭 ›</span></div></div><div class="sectionLabel">展示与工具</div><div class="card settingGroup">${['展示标签','一键代发','知乎新文','组合提词','快捷提词'].map((x,i)=>`<div class="settingsRow"><span>${x}</span><span>${i===0?'普通员工':i===2?'开启':'关闭'} ›</span></div>`).join('')}</div><p class="noteBanner">UX 演示 · 仅调整分成与团队相关路径</p>`}
+function personalMobile(){let s=staff.find(x=>x.id===selectedStaff);$('#app').innerHTML=titleBar('个人出单分成')+selectedCard()+`<div class="card"><h2>员工本人出单</h2><div class="field"><span>员工获得</span><div><input id="rateMobile" type="number" min="0" max="100" step="1" value="${s.rate??''}"> %</div></div><div class="summary" id="personalCalc"></div><p>以订单可分配收益为基数，企业主获得剩余部分。</p></div><div class="footer"><button class="primary" id="saveMobile">确认</button></div>`;let update=()=>$('#personalCalc').textContent=`每 100 元：员工 ${$('#rateMobile').value} 元 · 企业主 ${100-Number($('#rateMobile').value)} 元`;$('#rateMobile').oninput=update;update();$('#saveMobile').onclick=()=>{let r=+$('#rateMobile').value;if($('#rateMobile').value===''||!valid(r))return toast('请输入 0—100 的整数');confirmChange('确认修改个人分成？',`员工 ${s.rate}% → ${r}%；企业主 ${100-r}%。`,()=>{s.rate=r;home()})}}
+render=function(){originalRender();if(tab==='personal'){document.querySelectorAll('#app .line').forEach((el,i)=>{let s=staff[i];el.querySelector('button').onclick=()=>{selectedStaff=s.id;home()};el.querySelector('button').textContent='员工设置'})}};detail=function(i){originalDetail(i);$('#app').insertAdjacentHTML('afterbegin',titleBar('团队详情',"nav('team')"))};templateForm=function(i){originalTemplateForm(i);$('#app').insertAdjacentHTML('afterbegin',titleBar(i<0?'新增模板':'编辑模板',"nav('template')"))};
+function openRosterPicker({team, teamIndex}) {
+  const available = staff.filter(person => !used(person.id));
+  modal(`<h2>添加组员</h2><p>${esc(team.name)}</p>
+    <input type="search" id="peopleSearch" aria-label="搜索组员" placeholder="搜索组员姓名或员工 ID">
+    <div class="pickerHeading"><b>组员（可多选）</b><small id="pickedCount" aria-live="polite"></small></div><div class="pickerModes">
+    <button id="dateMode" aria-pressed="true">按加入日期</button><button id="listMode" aria-pressed="false">常规列表</button><button id="pickAll">全选</button></div>
+    <div class="pickerList"><div id="pickerGroups"></div>
+<p id="unavailable" hidden></p><p id="noPickerResults" hidden>暂无可选组员</p></div><p>确认后，新订单按该团队的分成比例结算。已有订单按原规则结算。</p>
+    <div class="footer"><button onclick="closeModal()">取消</button><button class="primary" id="applyRoster">确认添加</button></div>`);
+  $('#portal .modal').classList.add('rosterPicker');
+  const selected = new Set();
+  const apply = $('#applyRoster');
+  let groupByDate = true;
+  const expandedDates = new Set();
+  const rowLimits = new Map();
+  const matches = person => (person.name + ' ' + (1390 + person.id)).includes($('#peopleSearch').value.trim());
+  function updateChoices() {
+    const visible = available.filter(matches);
+    const groups = new Map();
+    visible.forEach(person => {
+      const date = person.joinedAt || '加入日期未知';
+      const key = groupByDate ? date : '';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(person);
+    });
+    function bulk(button, people, label) {
+      const allSelected = people.length > 0 && people.every(person => selected.has(person.id));
+      button.textContent = allSelected ? '取消' + label : label;
+      button.disabled = !people.length;
+      button.onclick = () => {
+        people.forEach(person => allSelected ? selected.delete(person.id) : selected.add(person.id));
+        updateChoices();
+      };
+    }
+    $('#pickerGroups').innerHTML = [...groups.keys()].sort().reverse().map(key => {
+      const expanded = !key || expandedDates.has(key);
+      return       `<section>${key ? `<div class="pickerDay"><button class="pickerExpand" data-date-toggle="${esc(key)}" aria-expanded="${expanded}">${expanded ? '▾' : '▸'} ${esc(key)} · ${groups.get(key).length} 人</button><button data-day="${esc(key)}"></button></div>` : ''}
+        ${expanded ? groups.get(key).slice(0, rowLimits.get(key) || 100).map(person => `<label class="check"><input class="teamMember" type="checkbox" value="${person.id}" ${selected.has(person.id)?'checked':''}><span>${esc(person.name)}</span><small>ID ${1390+person.id}</small></label>`).join('') : ''}${expanded && groups.get(key).length > (rowLimits.get(key) || 100) ? `<button data-more="${esc(key)}">显示更多组员</button>` : ''}</section>`
+    }).join('');
+    document.querySelectorAll('[data-more]').forEach(button => button.onclick = () => {
+      const key = button.dataset.more;
+      rowLimits.set(key, (rowLimits.get(key) || 100) + 100);
+      updateChoices();
+    });
+    document.querySelectorAll('[data-day]').forEach(button => bulk(button, groups.get(button.dataset.day), '选当天'));
+    document.querySelectorAll('[data-date-toggle]').forEach(button => button.onclick = () => {
+      const date = button.dataset.dateToggle;
+      if (expandedDates.has(date)) expandedDates.delete(date);
+      else expandedDates.add(date);
+      updateChoices();
+      [...document.querySelectorAll('[data-date-toggle]')].find(item => item.dataset.dateToggle === date)?.focus({preventScroll:true});
+    });
+    document.querySelectorAll('.teamMember').forEach(box => box.onchange = () => {
+      box.checked ? selected.add(Number(box.value)) : selected.delete(Number(box.value));
+      updateChoices();
+      [...document.querySelectorAll('.teamMember')].find(input => input.value === box.value)?.focus({preventScroll:true});
+    });
+    bulk($('#pickAll'), visible, $('#peopleSearch').value.trim() ? '全选结果' : '全选');
+    $('#noPickerResults').hidden = visible.length > 0;
+    $('#pickedCount').textContent = '已选组员 ' + selected.size + ' 人';
+    apply.disabled = !selected.size;
+    apply.textContent = selected.size ? '确认添加 ' + selected.size + ' 人' : '确认添加';
+  }
+  for (const [id, grouped] of [['#dateMode', true], ['#listMode', false]]) {
+    $(id).onclick = () => {
+      groupByDate = grouped;
+      $('#dateMode').setAttribute('aria-pressed', String(grouped));
+      $('#listMode').setAttribute('aria-pressed', String(!grouped));
+      updateChoices();
+      $('.pickerList').scrollTop = 0;
+    };
+  }
+  function filterPeople() {
+    rowLimits.clear();
+    const q = $('#peopleSearch').value.trim();
+    if (q) available.filter(matches).forEach(person => expandedDates.add(person.joinedAt || '加入日期未知'));
+    const assigned = q ? staff.filter(person => used(person.id) && matches(person)) : [];
+    $('#unavailable').hidden = !assigned.length;
+    $('#unavailable').textContent = '另有 ' + assigned.length + ' 人已入组';
+    updateChoices();
+    $('.pickerList').scrollTop = 0;
+  }
+  $('#peopleSearch').oninput = filterPeople;
+  filterPeople();
+  updateChoices();
+  apply.onclick = () => {
+    const members = [...selected].filter(id => !used(id));
+    if (!members.length) return;
+    team.members.push(...members);
+    closeModal();
+    detail(teamIndex);
+    toast('成员已加入团队');
+  };
+}
+function releaseMembers(index, singleId) {
+  const team = teams[index];
+  const ids = singleId ? [singleId] : team.members.slice();
+  const removingLeader = singleId === team.leader;
+  const needsSuccessor = removingLeader && team.members.length > 0;
+  modal(`<h2>${removingLeader?'移出组长':'移出团队'}</h2><p>新订单按个人分成，已有订单按原规则结算。</p>
+    ${needsSuccessor ? `<label for="successor">接任组长</label><select id="successor"><option value="">请选择一名组员</option>${team.members.map(id=>`<option value="${id}">${esc(name(id))}</option>`).join('')}</select><p>接任者的新订单采用组长分成与权限。</p>` : removingLeader ? '<p>当前没有组员，确认后将解散此团队。</p>' : ''}
+    <div class="releaseHead"><span>员工</span><span>个人分成</span></div>
+    <div class="releaseList">${ids.map(id => {
+      const person = staff.find(item => item.id === id);
+      return `<div class="releaseRow" data-id="${id}"><label><input class="pick" type="checkbox" checked> ${esc(person.name)}</label>
+        <span><input aria-label="${esc(person.name)}个人分成" class="restore" type="number" min="0" max="100" placeholder="待填" value="${valid(person.rate)?person.rate:''}"> %</span></div>`;
+    }).join('')}</div><small id="releaseHint"></small>
+    <div class="footer"><button onclick="closeModal()">取消</button><button class="primary" id="release"></button></div>`);
+  const rows = [...document.querySelectorAll('.releaseRow')];
+  function review() {
+    const changes = [];
+    let ready = true;
+    rows.forEach(row => {
+      const picked = row.querySelector('.pick').checked;
+      const input = row.querySelector('.restore');
+      input.disabled = !picked;
+      const rate = Number(input.value);
+      const ok = input.value !== '' && valid(rate);
+      input.setAttribute('aria-invalid', String(picked && !ok));
+      if (picked) {
+        changes.push({id:Number(row.dataset.id), rate});
+        ready = ready && ok && (removingLeader ? team.leader === Number(row.dataset.id) : team.members.includes(Number(row.dataset.id)));
+      }
+    });
+    $('#release').textContent = '确认移出 ' + changes.length + ' 人';
+    $('#releaseHint').textContent = ready ? '' : '请填写 0–100 的整数，或取消勾选该员工。';
+    if (needsSuccessor) ready = ready && team.members.includes(Number($('#successor').value));
+    if (removingLeader) $('#release').textContent = needsSuccessor ? '确认交接并移出' : '解散并移出';
+    $('#release').disabled = !ready || !changes.length;
+    return ready ? changes : [];
+  }
+  if (needsSuccessor) $('#successor').onchange = review;
+  rows.forEach(row => row.oninput = review);
+  review();
+  $('#release').onclick = () => {
+    const changes = review();
+    if (!changes.length) return;
+    const leaving = new Set(changes.map(change => change.id));
+    changes.forEach(change => staff.find(person => person.id === change.id).rate = change.rate);
+    if (needsSuccessor) {
+      team.leader = Number($('#successor').value);
+      leaving.add(team.leader);
+    }
+    team.members = team.members.filter(id => !leaving.has(id));
+    closeModal();
+    if (removingLeader && !needsSuccessor) {
+      teams.splice(index, 1);
+      nav('team');
+    } else detail(index);
+    toast('已移出，个人分成已生效');
+  };
+}
+function editCurrentTeam(index) {
+  const team = teams[index];
+  if (team.leader) return detail(index);
+  const available = staff.filter(person => !used(person.id));
+  modal(`<h2>设置组长</h2><select id="firstLeader"><option value="">请选择组长</option>${available.map(person => `<option value="${person.id}">${person.name}</option>`).join('')}</select><p>保存后，新订单按团队规则分成。</p><div class="footer"><button onclick="closeModal()">取消</button><button class="primary" id="assignLeader">确认</button></div>`);
+  $('#assignLeader').onclick = () => {
+    const id = Number($('#firstLeader').value);
+    if (!id) return toast('请选择组长');
+    team.leader = id;
+    closeModal();
+    detail(index);
+  };
+}
+let managingTemplates = false;
+const pinnedTemplates = new Set();
+const baseRender = render;
+function ruleSummary(rule) {
+  const rights = [rule.view && '查看成员数据', rule.nick && '邀请权限'].filter(Boolean);
+  return `<div class="ruleLines">组长出单：组长获得${rule.own}%，企业主获得${100-rule.own}%<br>
+    组员出单：组员获得${rule.member}%，组长获得${rule.bonus}%，企业主获得${100-rule.member-rule.bonus}%<br>
+    已开启权限：${rights.join('、') || '暂无'}</div>`;
+}
+function pinTemplate(index) {
+  const item = templates[index];
+  if (pinnedTemplates.has(item)) pinnedTemplates.delete(item);
+  else if (pinnedTemplates.size < 5) pinnedTemplates.add(item);
+  else return toast('最多置顶 5 个模板');
+  const pinned=pinnedTemplates.has(item);
+  render();
+  toast(pinned?'已置顶，将在进阶管理中快捷展示':'已取消置顶，进阶管理中不再展示');
+}
+function deleteTemplates() {
+  const picked = [...document.querySelectorAll('.pickTemplate:checked')].map(input => templates[+input.value]);
+  if (!picked.length) return toast('请先选择模板');
+  const records=JSON.parse(localStorage.getItem('employee-template-usage-v1')||'[]');
+  const used=picked.filter(t=>t.inUse||records.some(r=>r.templateId===t.id));
+  modal(`<h2>${used.length?'模板正在使用中，是否删除？':'删除选中的 '+picked.length+' 个模板？'}</h2>${used.length?'<p>正在使用：'+used.map(t=>esc(t.name)).join('、')+'</p>':''}<p>删除后无法再次选择该模板，已保存的员工分成、权限及历史使用记录全部保留，不会撤销或重新计算。</p><div class="footer"><button onclick="closeModal()">取消</button><button class="danger" id="deletePicked">确认删除</button></div>`);
+  $('#deletePicked').onclick = () => {
+    const archive=JSON.parse(localStorage.getItem('deleted-team-templates-v1')||'[]');
+    archive.push(...picked.map(t=>({...t,deletedAt:new Date().toISOString()})));
+    localStorage.setItem('deleted-team-templates-v1',JSON.stringify(archive));
+    templates = templates.filter(item => !picked.includes(item));
+    picked.forEach(item => pinnedTemplates.delete(item));
+    managingTemplates = false;
+    closeModal();
+    render();
+  };
+}
+render = function() {
+  if (tab === 'personal') return baseRender();
+  if (tab === 'mine') {
+    $('#app').innerHTML = `<h1 class="mineTitle">我的</h1>
+      <div class="selected"><b>早上坏</b> <small>ID 2190432 · change channel</small></div>
+      <section class="card"><h2>累计企业收益</h2><span class="muted">企业主在企业号的实际所得</span><h2 class="mineAmount">¥43.39</h2></section>
+      <section class="card settingGroup"><div class="line">邀请预设</div><div class="line">企业信息设置</div><div class="line">员工加入审核</div></section>
+      <button class="card mineEntry" onclick="nav('template')"><span><b>团队模板设置</b><small>维护团队分成和组长权限</small></span><span aria-hidden="true">›</span></button>`;
+    return;
+  }
+  
+  const ordered = [...templates].sort((a,b) => Number(pinnedTemplates.has(b))-Number(pinnedTemplates.has(a)));
+  if (tab === 'template') {
+    $('#app').innerHTML = `${titleBar('团队模板设置',"returnToTemplateSource()")}
+      <p class="note">置顶的模板将在进阶管理中快捷展示，最多置顶 5 个。</p><div class="toolbar"><h2>团队模板</h2><div><button onclick="templateForm(-1)">新增</button>
+      ${templates.length ? `<button onclick="managingTemplates=!managingTemplates;render()">${managingTemplates?'完成':'管理'}</button>` : ''}</div></div>
+      ${ordered.map(item => { const index = templates.indexOf(item); return `<section class="card template-list-card">
+        <button class="template-pin-corner ${pinnedTemplates.has(item)?'is-pinned':''}" onclick="pinTemplate(${index})" aria-pressed="${pinnedTemplates.has(item)}">${pinnedTemplates.has(item)?'取消置顶':'置顶'}</button>
+        <div class="row template-list-title"><b>${managingTemplates?`<input class="pickTemplate" type="checkbox" aria-label="选择模板" value="${index}">`:''}
+        ${esc(item.name)}</b>${item.inUse||JSON.parse(localStorage.getItem('employee-template-usage-v1')||'[]').some(r=>r.templateId===item.id) ? '<span class="tag">已使用</span>' : ''}</div>
+        ${ruleSummary(item)}
+        ${item.history?.length ? `<details><summary>历史配置（${item.history.length}）</summary>${[...item.history].reverse().map(version=>`<div class="summary"><small>${esc(new Date(version.replacedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'}))} 保存的原配置</small>${ruleSummary(version)}</div>`).join('')}</details>` : ''}
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button onclick="templateForm(${index})">编辑模板</button></div></section>`; }).join('') || '<div class="empty">暂未设置团队模板</div>'}
+      ${managingTemplates && templates.length?'<div class="footer"><button class="danger" onclick="deleteTemplates()">删除所选模板</button></div>':''}`;
+    return;
+  }
+  const pinned = ordered.filter(item => pinnedTemplates.has(item));
+  $('#app').innerHTML = `<div class="toolbar"><h1>团队管理</h1><div>
+    <button onclick="managingTemplates=false;nav('template')">设置模板</button>
+    </div></div>
+    <h3>选择模板</h3>
+    <div class="templateRail ${pinned.length?'':'templateRailEmpty'}">${pinned.length?pinned.map(item=>`<button onclick="nav('template');templateForm(${templates.indexOf(item)})"><strong class="template-card-name">${esc(item.name)}</strong>${ruleSummary(item)}</button>`).join(''):'<p class="templatePlaceholder">在「设置模板」中置顶团队模板，即可在此快捷编辑。</p>'}</div>
+    ${teams.length?`<h3>团队列表</h3>${teams.map((team,i)=>`<section class="card"><h2>${esc(team.name)}</h2><p>组长：${name(team.leader)}<br>组员：${team.members.map(name).join('、')||'暂无'}</p>${ruleSummary(team)}
+      <div class="actions end"><button onclick="editCurrentTeam(${i})">查看详情</button></div></section>`).join('')}`:
+    '<div class="empty">暂无团队</div>'}`;
+};
+teams = [];
+templates = [];
+nav('mine');
+
+</script>
+<style>.templateRail{display:flex;gap:10px;overflow-x:auto;margin:0 0 22px;padding-bottom:8px;scroll-snap-type:x proximity}.templateRail button{flex:0 0 84%;text-align:left;background:#6565bc;color:white;padding:13px;scroll-snap-align:start}.ruleLines{font-size:12px;line-height:1.85;margin:8px 0}.end{justify-content:flex-end}.empty{padding-top:80px}.toolbar button+button{margin-left:5px}.card h2{margin-bottom:8px}</style><style>.templateRail button[aria-pressed=true]{background:#49499d;box-shadow:inset 0 0 0 2px #32327e}.templateRail button[aria-pressed=true] strong:after{content:" ✓"}
+.template-name-row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.template-name-row label { margin: 0; }
+.template-name-row input { min-width: 0; }
+.template-card-name {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.releaseList {max-height:36vh;overflow:auto}
+.releaseHead,.releaseRow {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.releaseHead {font-size:12px;color:#667085;padding:4px 6px;background:#f5f6fa}
+.releaseRow {padding:5px 4px;border-bottom:1px solid #eef0f4}
+.releaseRow label {display:flex;align-items:center;gap:6px;margin:0;min-height:36px}
+.releaseRow input.restore {width:62px;padding:6px;text-align:right}
+.releaseRow .restore[aria-invalid=true] {border-color:#af682d}
+#releaseHint {color:#89531f}
+</style>
+<style>
+.reviewbar{position:sticky;top:0;z-index:4;background:white;border-bottom:1px solid #e1e4ed;display:flex;justify-content:space-between;gap:6px;padding:10px clamp(8px,3vw,40px)}
+.reviewbar div{display:flex;gap:4px}.reviewbar button{background:transparent;color:#47536c;padding:9px 8px}.reviewbar [aria-pressed=true],#reviewDrawer [aria-pressed=true]{background:#ececff;color:#4948a3;font-weight:650}
+#docsButton{background:#efeffb}#reviewDrawer{margin:0 0 0 auto;height:100%;max-height:100%;width:min(425px,100%);max-width:100%;border:0;padding:24px;color:#253149;box-sizing:border-box}#reviewDrawer::backdrop{background:#19253d55}
+#reviewDrawer li{line-height:1.7;padding:6px 0}#reviewDrawer ol{padding-left:23px}#reviewDrawer h3{margin:24px 0 4px}#reviewDrawer h2{margin:0}
+#flowView{max-width:800px;margin:24px auto;padding:0 16px}#flowView h1{text-align:left}.flowSteps{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.flowSteps span{background:#f0f0fd;padding:7px;border-radius:6px}.flowSteps i{color:#818697}
+.rosterHeading,.rosterItem{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rosterHeading h2{margin:0}.rosterToggle{background:transparent;min-height:44px}
+.rosterTools,.leaderTools{display:flex;flex-wrap:wrap;gap:12px}
+.rosterTools{margin:8px 0 14px}.rosterTools button,.leaderTools button,.rosterItem>button{min-height:44px}
+.rosterItem{flex-wrap:wrap;border-top:1px solid #edf0f6;padding:12px 0;min-height:50px}
+.roster:not(.editing) .duringEdit{display:none}
+.roster .leaderTools{width:100%}
+.teamOverview { padding: 8px 14px 16px; }
+.teamOverview h1 { text-align: left; padding: 0 0 5px; overflow-wrap: anywhere; }
+.rosterItem { padding: 8px 0; min-height: 44px; }
+.rosterHeading + .rosterTools { margin-top: 4px; }
+</style>
+<script>
+const routes = [
+ ['新增模板',['我的','团队模板设置','新增','保存模板'],'填写出单分成和组长权限。名称留空时自动编号。'],
+ ['编辑模板',['团队模板设置','编辑模板','保存模板'],'已使用的模板先保存修改前的比例，再更新当前配置。'],
+ ['删除模板',['团队模板设置','管理','勾选模板','确认删除'],'删除前显示选中数量，已创建团队继续使用各自的配置。']
+];
+$('#flowRows').innerHTML = routes.map(([title,steps,rule]) => '<article class="card"><h2>'+title+'</h2><div class="flowSteps">'+steps.map(step=>'<span>'+step+'</span>').join('<i aria-hidden="true">→</i>')+'</div><p>'+rule+'</p></article>').join('');
+function selectReview(flow) {
+  $('.shell').hidden = flow;
+  $('.shell').style.display = flow ? 'none' : '';
+  $('#flowView').hidden = !flow;
+  $('#reviewTools').style.visibility = flow ? 'hidden' : '';
+  $('#sceneTab').setAttribute('aria-pressed', String(!flow));
+  $('#flowTab').setAttribute('aria-pressed', String(flow));
+}
+$('#sceneTab').onclick = () => selectReview(false);
+$('#flowTab').onclick = () => selectReview(true);
+const drawer = $('#reviewDrawer');
+$('#drawerClose').onclick = () => drawer.close();
+const notes = {
+ '前端': [
+ ['模板列表与维护','无模板时仅展示「新增」和空状态。有模板时显示「管理」。已使用模板保存时记录原分成比例，列表可展开查看历史配置。管理模式支持多选删除，删除前显示选中数量并要求确认。','编辑模板后，已创建团队继续使用原有配置。'],
+ ['分成录入与计算','比例填写 0–100 的整数，必填项留空或越界时阻止保存。用每 100 元可分配收益实时预览。','普通员工出单按个人比例分给员工，企业主获得余下部分。组长本人出单按组长本人比例分配，企业主获得余下部分。','组员出单分别填写出单组员和所属组长的比例，两项合计不得超过 100%。例如填写 50% 与 10%，则组员、组长、企业主分别获得 50 元、10 元、40 元。'],
+ ['模板编辑范围','模板仅配置名称、组长及组员出单分成和组长权限。员工关联在现有团队模块维护。'],
+ ['成员管理与移出','点击「管理成员」后显示添加、单人移出、批量移出和组长操作。批量移出弹窗逐行显示姓名与个人分成，底部按钮显示选中人数。','按原个人比例预填，0% 为有效值。缺失或越界时提示补填。没有选人或任何选中行无效时禁用确认。','更换组长时原组长留在团队担任组员。移出组长时，有组员须选择接任者，无组员则提示解散。移出确认前须核对原组长的个人分成。']
+ ],
+ '后端': [
+ ['数据与独立配置','模板保存名称、两种出单场景的比例及组长权限。模板保存接口仅接收模板配置字段。编辑已使用模板时，在同一事务记录原比例、版本及修改时间，再更新当前配置。员工归属由现有团队模块维护。','修改或删除模板不传播到已有团队。编辑团队时按团队 ID 写入独立配置，仅更新指定团队。编辑模板按模板 ID 写入模板配置。团队配置缺失时应提示异常，避免实时读取模板比例作为回退值。查看成员数据和邀请组员权限由服务端按当前组长身份校验。'],
+ ['提交校验与冲突处理','服务端校验操作者权限、员工企业归属和在职状态。同一员工只能加入一个团队，组长与组员不可重复。比例必须是 0–100 的整数，组员与组长的组员出单分成合计不超过 100%。','添加成员、移出与交接须在提交时重新校验。人员归属已变化时，返回具体冲突人员并刷新选择状态。整批校验失败时不写入部分成员。'],
+ ['移出与交接','在同一事务解除团队关系并写入确认后的个人出单比例。选中的每位员工都必须有有效比例，允许 0%。','组长交接时验证接任者仍是本团队组员，并在同一事务调整双方身份。无组员时关闭团队，并保留其历史订单归属。'],
+ ['订单生效与留痕','变更成功后的新订单使用新归属及新比例。已有订单使用原归属和比例。建议按订单记录规则快照，后续结算与补结算读取该快照。','记录操作人、生效时间、影响人员及变更前后的归属、分成和权限。','待对齐结算接口：具体以哪个订单事件锁定比例，以及金额舍入和尾差归属。']
+ ]
+};
+function showNotes(role) {
+ $('#drawerTitle').textContent='开发说明';
+ $('#drawerBody').innerHTML='<div class="modeTabs">'+Object.keys(notes).map(key=>'<button aria-pressed="'+(key===role)+'">'+key+'</button>').join('')+'</div>'+notes[role].map(([heading,...items],i)=>'<section><h3>'+ (i+1)+'. '+heading+'</h3><ul>'+items.map(item=>'<li>'+item+'</li>').join('')+'</ul></section>').join('');
+ $('#drawerBody').querySelectorAll('button').forEach(button=>button.onclick=()=>showNotes(button.textContent));
+}
+$('#docsButton').onclick=()=>{showNotes('前端');drawer.showModal()};
+const sampleStaff = staff.map(person => ({...person}));
+const maxMockStaff = 10000;
+function makeMockStaff(count) {
+  const dayMs = 86400000;
+  const today = new Date(new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Shanghai'}) + 'T00:00:00Z');
+  const monthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 3, 1));
+  const lastDay = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 0)).getUTCDate();
+  monthStart.setUTCDate(Math.min(today.getUTCDate(), lastDay));
+  const days = (today - monthStart) / dayMs;
+  return Array.from({length:count}, (_, index) => {
+    const id = index + 1;
+    const family = familyNames[Math.floor(index / givenNames.length) % familyNames.length];
+    const given = givenNames[index % givenNames.length];
+    const person = sampleStaff[index] || {id, name: family + given + (index >= 100 ? ' ' + id : ''), rate:40 + (index % 7) * 5};
+    return {...person, joinedAt:new Date(+today - Math.floor(index * days / (count - 1)) * dayMs).toISOString().slice(0,10)};
+  });
+}
+staff = makeMockStaff(100);
+$('#mockButton').onclick=()=>{
+ $('#drawerTitle').textContent='模拟数据配置';
+ $('#drawerBody').innerHTML='<label for="mockCount">员工人数（5–10,000）</label><input id="mockCount" type="number" min="5" max="'+maxMockStaff+'" value="'+staff.length+'"><label for="mockScene">初始场景</label><select id="mockScene"><option value="empty">无模板、无团队</option><option value="templates">已有模板，待建组</option><option value="teams">已有模板和团队</option></select><p>样例包含个人分成 0% 和待填写的员工。应用后将替换当前演示数据。</p><button class="primary" id="applyMock">应用模拟数据</button>';
+ drawer.showModal();
+ $('#applyMock').onclick=()=>{
+ const count=$('#mockCount').valueAsNumber;
+ if(!Number.isInteger(count)||count<5||count>maxMockStaff){$('#mockCount').reportValidity();$('#mockCount').focus();return}
+ const scene=$('#mockScene').value;
+ staff=makeMockStaff(count);
+ templates=scene==='empty'?[]:[{name:'标准推广',inUse:scene==='teams',own:60,member:50,bonus:10,view:true,nick:false},{name:'区域协作',own:70,member:55,bonus:15,view:true,nick:true}];
+ teams=scene==='teams'?[{...templates[0],name:'标准推广 · 李晓组',leader:1,members:[2,3,4,5],orders:12}]:[];
+ pinnedTemplates.clear();managingTemplates=false;selectedStaff=4;
+ closeModal();nav('mine');drawer.close();toast('模拟数据已应用');
+ };
+};
+</script>
+<style>
+.rosterPicker { display:flex; flex-direction:column; max-height:calc(100dvh - 40px); gap:8px; padding:18px; }
+.rosterPicker h2,.rosterPicker p,.rosterPicker label { margin:0; }
+.rosterPicker>p { font-size:12px; }
+.rosterPicker>input,.rosterPicker>select { width:100%; }
+.pickerHeading { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-top:4px; }
+.pickerHeading small { color:#5658ac; }
+.pickerList { min-height:0; max-height:300px; overflow:auto; border:1px solid #e5e5ef; border-radius:8px; }
+.pickerList .check { padding:8px 10px; min-height:38px; border-bottom:1px solid #eef0f5; }
+.pickerList small { margin-left:auto; color:#667085; white-space:nowrap; }
+.pickerList p { padding:10px; }
+.pickerList .check:has(input:checked) { background:#f0efff; }
+.rosterPicker .footer { flex-shrink:0; margin:0; padding:4px 0 0; }
+</style><style>.rosterTools{justify-content:flex-end;gap:8px}.rosterItem>button.danger{background:transparent}.leaderMenu{position:relative;margin-left:auto}.leaderMenu summary{cursor:pointer;color:#5557ab;padding:12px 8px}.leaderMenuPanel{position:absolute;right:0;top:100%;z-index:2;display:grid;gap:4px;padding:6px;background:white;border:1px solid #e5e5ef;border-radius:8px;box-shadow:0 5px 16px #25254220;white-space:nowrap}</style><style>.pickerModes,.pickerDay{display:flex;align-items:center;gap:6px}.pickerModes button{padding:7px 8px}.pickerModes [aria-pressed=true]{background:#dedbff;color:#403b94}.pickerModes #pickAll,.pickerDay button{margin-left:auto}.pickerDay{padding:4px 10px;background:#f5f5fb}.pickerDay button{padding:6px 8px}.pickerList{overflow-anchor:none}.pickerDay .pickerExpand{margin-left:0;background:transparent;color:#263449;text-align:left;flex:1}</style><style>
+.templateRail { height: 190px; align-items: stretch; }
+.templateRail > button { overflow: auto; }
+.templateRailEmpty .templatePlaceholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  background: #f8f8fd;
+  border: 1px dashed #d9d9ed;
+  border-radius: 8px;
+}
+</style><style>.leadPicker label{display:block;margin-bottom:6px}.leadPicker input{width:100%}#chosenLead[hidden]{display:none}#chosenLead{background:#f2f1ff;padding:6px 10px;border-radius:8px}#leadResults{max-height:145px;overflow:auto;border:1px solid #e5e5ef;border-radius:8px;margin-top:4px}#leadResults button{display:flex;justify-content:space-between;gap:8px;width:100%;background:white;color:#263449;text-align:left;border-bottom:1px solid #eee}#leadResults button:hover,#leadResults button:focus-visible{background:#efefff}#leadResults small{white-space:nowrap;color:#667085}#leadResults p{padding:7px 10px}</style><style>.mineTitle{text-align:left}.mineAmount{margin:8px 0 0;color:#737dd3;font-size:24px}.mineEntry{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;color:#263449}.mineEntry small{display:block;margin-top:4px;color:#667085}</style>
+<script>if(location.hash === "#templates") nav("template");</script>
+
+<script>
+const templateStorageKey='enterprise-team-templates-v1';
+try{let raw=localStorage.getItem(templateStorageKey);if(raw!==null){let stored=JSON.parse(raw);if(Array.isArray(stored)){templates=stored.map(({pinned,...item})=>item);pinnedTemplates.clear();stored.forEach((item,index)=>{if(item.pinned)pinnedTemplates.add(templates[index])})}}}catch(e){}
+const persistedTemplateRender=render;
+render=function(){templates.forEach(item=>{if(!item.id)item.id='tpl-'+Date.now()+'-'+Math.random().toString(36).slice(2)});localStorage.setItem(templateStorageKey,JSON.stringify(templates.map(item=>({...item,pinned:pinnedTemplates.has(item)}))));return persistedTemplateRender()};
+if(location.hash==='#templates')nav('template');
+</script>
+
+<script>
+function returnToTemplateSource(){const from=new URLSearchParams(location.search).get('from');if(from==='advanced')location.href='index.html';else if(from==='mine')location.href='home.html#mine';else nav('mine')}
+</script>
+
+<style>
+.template-list-card{position:relative;overflow:hidden}
+.template-list-card .template-list-title{padding-right:78px;min-height:28px}
+.template-pin-corner{position:absolute;right:0;top:0;margin:0;border:0;border-radius:0 0 0 10px;padding:7px 12px;font-size:12px;line-height:18px;background:#eeedfc;color:#7066be;cursor:pointer}
+.template-pin-corner.is-pinned{background:#7166c5;color:white}
+.template-pin-corner:focus-visible{outline:2px solid #494095;outline-offset:-3px}
+</style>
+<script>
+fields=function(t){return `<div class="card"><label>分成方式 <select id="templateRule"><option value="pool" ${t.ruleType==='pool'?'selected':''}>收益池分成</option><option value="independent" ${t.ruleType!=='pool'?'selected':''}>独立分成</option></select></label></div><div class="card"><h2>组长本人出单</h2>组长获得 <input id="own" type="number" min="0" max="100" value="${t.own??''}"> %<div id="ownCalc" class="summary"></div></div><div class="card"><h2>组员出单</h2><label id="memberLabel"></label> <input id="member" type="number" min="0" max="100" value="${t.ruleType==='pool'?(t.poolMemberRate??''):(t.member??'')}"> %<div id="templateBonusRow">组长获得 <input id="bonus" type="number" min="0" max="100" value="${t.bonus??''}"> %</div><div id="memberCalc" class="summary"></div></div><div class="card"><h2>组长权限</h2><label><input id="view" type="checkbox" ${t.view?'checked':''}>查看成员数据</label><label><input id="nick" type="checkbox" ${t.nick?'checked':''}>邀请员工加入团队</label></div>`};
+bindCalc=function(){function update(){let pool=$('#templateRule').value==='pool',o=+$('#own').value,m=+$('#member').value,b=+$('#bonus').value;$('#memberLabel').textContent=pool?'组员占收益池':'组员获得';$('#templateBonusRow').hidden=pool;$('#ownCalc').textContent=`每100元：组长${o}元，企业主${100-o}元`;$('#memberCalc').textContent=`每100元：组员${pool?+(o*m/100).toFixed(2):m}元，组长${pool?+(o*(100-m)/100).toFixed(2):b}元，企业主${pool?100-o:100-m-b}元`};['own','member','bonus'].forEach(k=>$('#'+k).oninput=update);$('#templateRule').onchange=()=>{if(!confirm('切换方式将清空分成比例，是否继续？')){$('#templateRule').value=$('#templateRule').value==='pool'?'independent':'pool';return}['own','member','bonus'].forEach(k=>$('#'+k).value='');update()};update()};
+read=function(){let type=$('#templateRule').value,keys=type==='pool'?['own','member']:['own','member','bonus'];let r={ruleType:type};for(let k of keys){let el=$('#'+k);if(el.value===''||!Number.isFinite(+el.value)||+el.value<0||+el.value>100){toast('请完整填写0—100%的比例');return null}r[k]=+el.value}if(type==='pool'){r.poolMemberRate=r.member;r.member=+(r.own*r.poolMemberRate/100).toFixed(2);r.bonus=+(r.own*(100-r.poolMemberRate)/100).toFixed(2)}else if(r.member+r.bonus>100){toast('组员与组长比例合计不能超过100%');return null}r.view=$('#view').checked;r.nick=$('#nick').checked;return r};
+const dualRuleSummary=ruleSummary;ruleSummary=function(t){return `<div class="tag">${t.ruleType==='pool'?'收益池分成':'独立分成'}</div>`+dualRuleSummary(t)+(t.ruleType==='pool'?`<p class="muted">组员占收益池 ${t.poolMemberRate}%</p>`:'')};
+if(location.hash==='#templates')nav('template');
+</script>
+<style>
+/* 评审导航由外层需求页统一提供，业务原型内不重复展示。 */
+.reviewbar{display:none!important}
+</style>
+<script>
+const existingTemplateForm=templateForm;
+templateForm=function(index){existingTemplateForm(index);document.getElementById('app').classList.add('template-form-page');if(index<0){document.getElementById('templateName').placeholder='请输入模板名称';document.getElementById('templateName').value='';let type=document.getElementById('templateRule');type.insertBefore(new Option('请选择分成方式',''),type.firstChild);type.value='';['own','member','bonus'].forEach(id=>{let el=document.getElementById(id);el.value='';el.placeholder='请输入'});document.getElementById('view').checked=false;document.getElementById('nick').checked=false;document.getElementById('ownCalc').textContent='填写比例后展示分配结果';document.getElementById('memberCalc').textContent='选择分成方式并填写比例';}let save=document.getElementById('saveTemplate'),submit=save.onclick;save.onclick=()=>{if(!document.getElementById('templateName').value.trim())return toast('请填写模板名称');if(!document.getElementById('templateRule').value)return toast('请选择分成方式');submit()}}
+const clearFormClassRender=render;render=function(){document.getElementById('app').classList.remove('template-form-page');return clearFormClassRender()};
+const originalDualFields=fields;fields=function(t){let html=originalDualFields(t);return html.replace('组长获得 <input id="own"','<label class="rate-form-row"><span>组长获得</span><span class="rate-form-input"><input id="own"').replace(' %<div id="ownCalc"',' %</span></label><div id="ownCalc"').replace('<label id="memberLabel"></label> <input','<label class="rate-form-row"><span id="memberLabel"></span><span class="rate-form-input"><input').replace(' %<div id="templateBonusRow">组长获得 <input',' %</span></label><div id="templateBonusRow"><label class="rate-form-row"><span>组长获得</span><span class="rate-form-input"><input').replace(' %</div><div id="memberCalc"',' %</span></label></div><div id="memberCalc"')};
+const nullableBindCalc=bindCalc;bindCalc=function(){nullableBindCalc();let updateHandlers={};['own','member','bonus'].forEach(id=>{let el=document.getElementById(id);updateHandlers[id]=el.oninput;el.oninput=()=>{updateHandlers[id]();let type=document.getElementById('templateRule').value;let required=type==='pool'?['own','member']:['own','member','bonus'];if(document.getElementById('own').value==='')document.getElementById('ownCalc').textContent='填写比例后展示分配结果';if(!type||required.some(k=>document.getElementById(k).value===''))document.getElementById('memberCalc').textContent='填写完整比例后展示分配结果'}});let type=document.getElementById('templateRule'),prior=type.onchange;type.onchange=()=>{prior();document.getElementById('own').oninput()}};
+</script>
+<style>
+.template-form-page{padding-bottom:100px!important}.template-form-page .card{padding:14px!important;margin-bottom:10px!important}.template-form-page .card h2{font-size:14px;margin:0 0 12px}.template-form-page .rate-form-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:13px}.rate-form-input{display:flex;align-items:center;gap:5px;flex-shrink:0}.template-form-page input[type=number]{width:85px!important;margin:0!important;padding:9px!important;text-align:right}.template-form-page .summary{margin-top:12px;padding:10px;font-size:12px;line-height:1.7}.template-form-page #templateRule{padding:9px;max-width:185px}.template-form-page #templateBonusRow[hidden]{display:none}.template-form-page .card>label:not(.rate-form-row){display:flex;align-items:center;gap:9px;margin:8px 0}.template-form-page .footer{z-index:5;background:#fff;padding:10px 12px!important;gap:10px}.template-form-page .footer button{margin:0!important;min-height:40px}.template-form-page input[type=checkbox]{flex-shrink:0}
+</style>
