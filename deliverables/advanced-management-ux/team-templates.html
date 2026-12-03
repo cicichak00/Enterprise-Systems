@@ -562,3 +562,5 @@ ruleSummary=function(t){if(t.ruleType!=='pool')return compactListSummary(t);cons
 <script>
 const twoDecimalBindCalc=bindCalc;bindCalc=function(){twoDecimalBindCalc();function amounts(){['ownCalc','memberCalc'].forEach(id=>{let el=document.getElementById(id);el.textContent=el.textContent.replace(/(\d+(?:\.\d+)?)\s*元/g,(_,n)=>Number(n).toFixed(2)+'元')})}['own','member','bonus'].forEach(id=>{let el=document.getElementById(id),previous=el.oninput;el.oninput=()=>{if(previous)previous();amounts()}});amounts()};
 </script>
+
+<script src="template-reuse-update.js"></script>
