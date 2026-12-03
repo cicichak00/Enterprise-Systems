@@ -1,0 +1,39 @@
+/* 页面标题 → 模块标题 → 操作与数值 → 正文 → 辅助提示 */
+:root{--text-strong:#242b3d;--text-body:#505b72;--text-muted:#9299aa;--accent:#786bc7}
+body{color:var(--text-body);-webkit-font-smoothing:antialiased;line-height:1.55}
+header,.mobileTitle{font-size:17px!important;font-weight:650!important;color:var(--text-strong);letter-spacing:.2px}
+header small,header .muted{font-weight:400;letter-spacing:0}
+h1{font-size:19px!important;font-weight:650!important;color:var(--text-strong);line-height:1.4}
+h2{font-size:14px!important;font-weight:650!important;color:var(--text-strong);line-height:1.5}
+h3{font-size:12px!important;font-weight:600!important;color:#626b81;line-height:1.5}
+button,select,input{font-family:inherit;letter-spacing:0}button{font-weight:500}button.primary,.primary{font-weight:600}
+p,.muted,.sub,.note{font-weight:400!important}
+.sub,.muted,.note,.field-mapping-note{font-size:11px!important;color:var(--text-muted)!important;line-height:1.7}
+.person .name,.employee b,.profile b{font-size:15px;font-weight:650;color:var(--text-strong)}
+.person p,#roleHint{font-size:11px;color:#8c94a5;line-height:1.7}
+.percent-input input,.rate-form-input input,#own,#member,#bonus{font-size:16px!important;font-weight:600!important;color:var(--accent)!important;font-variant-numeric:tabular-nums}
+input::placeholder{font-size:12px!important;font-weight:400!important;color:#a1a7b5!important}
+.rate-form-row>span:first-child,.bs-inline-field-label{font-size:13px;font-weight:500;color:#424c63}
+#personalLabel,#teamRate strong{font-size:13px;font-weight:500;color:#424c63}
+#personalHint,#teamHint{font-size:11px;color:#9299aa;line-height:1.65}
+#example,.summary{font-size:11px!important;font-weight:400;color:#737990!important;line-height:1.75}
+.template-form-page .card h2{font-size:12px!important;font-weight:650!important;color:#626b83!important}
+.template-form-page .template-name-row label{font-size:12px;font-weight:600;color:#495269}
+.template-form-page input[type=text]{font-size:13px;font-weight:400;color:var(--text-strong)}
+.template-form-page .card>label{font-weight:400}.template-form-page #templateRule{font-weight:500;color:#4c546c}
+.template-card strong{font-size:15px!important;font-weight:650!important}.template-card span{font-size:11px!important;font-weight:400!important;opacity:.86;line-height:1.75!important}
+.template-list-title b{font-size:15px;font-weight:650;color:var(--text-strong)}.ruleLines{font-size:12px!important;font-weight:400;line-height:1.9;color:#626c83}
+.tag,.badge,.chip{font-size:10px!important;font-weight:500}.template-pin-corner{font-size:11px!important;font-weight:500}
+.commission-sheet .calc-title b{font-size:16px;font-weight:650;color:var(--text-strong)}
+.commission-sheet .calc-module h3{font-size:11px!important;font-weight:600!important;color:#81899b;letter-spacing:.4px}
+.commission-sheet .calc-body label{font-size:12px;font-weight:500;color:#4a546b}
+.commission-sheet .calc-body input{font-size:16px!important;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.commission-sheet .calc-body select{font-size:12px;font-weight:500}
+.commission-sheet #calcResult{font-size:11px;color:#9399aa}
+.commission-sheet #calcResult>div{font-size:12px;color:#687187;font-weight:400}
+.commission-sheet #calcResult b{font-size:17px!important;font-weight:650;color:#5d50a6;font-variant-numeric:tabular-nums}
+.commission-sheet #calcResult small{font-size:10px!important;color:#969bad;font-weight:400}
+.commission-sheet #calcResult p,.commission-sheet .calc-module>p{font-size:10px!important;font-weight:400;color:#979dad!important;line-height:1.65}
+.commission-sheet .calc-actions button{font-size:12px;font-weight:500}.commission-sheet #calcFill{font-weight:600}
+.review-summary-row b{font-size:12px;font-weight:600;color:#424b62}.review-summary-row span{font-size:12px;color:#7a8296}.review-details{font-size:11px;color:#969cad}
+.earnings .amount{font-size:28px;font-weight:700}.menu-item b{font-size:13px;font-weight:600}.heading{font-size:10px!important;color:#9a9fae!important;font-weight:400}
