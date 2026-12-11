@@ -35,3 +35,5 @@ function chooseRequirement(key){selectedRequirement=key;document.querySelectorAl
 requirementSelector.onclick=e=>{if(e.target.dataset.requirement)chooseRequirement(e.target.dataset.requirement)};chooseRequirement('advanced');
 </script>
 <style>.requirement-selector{display:flex;gap:8px;padding:9px 22px 0;flex:0 0 auto}.requirement-selector button{font-size:12px;padding:7px 12px}.requirement-selector .active{background:#766ac5;color:white}@media(max-width:650px){.requirement-selector{padding:7px 12px 0}.requirement-selector button{font-size:10px;padding:6px}}</style>
+
+<link rel="stylesheet" href="responsive-workspace.css">
