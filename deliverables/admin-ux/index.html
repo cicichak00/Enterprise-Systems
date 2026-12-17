@@ -380,6 +380,39 @@ button.adPreview:hover{outline:2px solid var(--blue)}
 .adTarget{margin:12px 0 20px;display:flex;align-items:center;gap:8px;font-size:13px;background:#f3f6ff;padding:10px 12px;border-radius:6px;color:#475574}
 .adTarget button{color:var(--blue);margin-left:auto;height:25px}
 @media(max-width:700px){body:has(#landingView.standalone[open]){min-width:0;overflow:hidden}}
+.projectIds{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;border:1px solid #ffdfaa;background:#fff9ed;color:#80541a;border-radius:7px;padding:11px 16px;font-size:13px}
+.projectIds b{display:inline-flex;align-items:center;gap:7px;font-weight:550;color:#9c5b09}
+.projectIds strong{color:#533815;font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}
+.projectIds span+span{border-left:1px solid #f4d7a8;padding-left:18px}
+.kwHead,.kwHead>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kwHead{justify-content:space-between;margin:0 0 17px}
+.kwHead h2{font-size:15px}.kwHead small{color:#8390a6;font-weight:400;font-size:13px}
+.kwHead button{height:32px;font-size:13px;padding:0 12px;gap:6px}
+.kwHead .on{color:var(--blue);border-color:#b7c3ff}
+.kwHead .backKey{border:0;padding:0;color:var(--blue);background:none}
+.kwHint{display:flex;gap:9px;background:#f4f7ff;border-radius:5px;padding:10px 13px;margin:0 0 16px;color:#526387;align-items:center;font-size:13px}
+.kwHint svg{color:#5369db}
+#work .syncPanel .tools{gap:12px}
+#work .syncPanel .tools select{min-width:107px}
+#work .syncPanel .tools input{width:205px}
+#work .syncPanel .data :is(td,th){padding:0 8px!important}
+#work .syncPanel .data td small{display:block;margin-top:1px}
+#work .syncPanel .data :is(th,td):nth-last-child(2){position:sticky;right:62px;box-shadow:-4px 0 8px -6px #afb7cf;min-width:87px;text-align:center!important}
+#work .syncPanel .data :is(th,td):last-child{width:62px;min-width:62px;max-width:62px;box-shadow:none}
+#work .syncPanel .data th:nth-last-child(2){z-index:2}
+#work .syncPanel .data td .link{margin:0}
+#work .syncPanel .data td button.syncBadge{padding:0;height:auto;display:inline;border:0;background:none}
+#work .syncPanel .data td button.syncBadge:hover span{border-color:currentColor}
+.kwSummary{background:#f5f7fd;border-radius:7px;padding:15px 18px;margin-bottom:18px}
+.kwSummary h2{display:flex;align-items:center;gap:10px}
+.kwSummary p{margin:7px 0 0;font-size:13px;color:#596982}
+.kwDemo{padding:13px 15px;background:#f6f8fb;border-radius:6px;font-size:13px;margin-top:20px}
+.kwDemo summary{color:#58657b;cursor:pointer;font-weight:500}
+.kwDemo p{font-size:13px;margin:11px 0;line-height:1.7}
+.kwDemo button{font-size:13px;height:32px}
+.kwDemo .row{flex-wrap:wrap}
+.kwDemo input{min-width:0;flex:1}
+.kwDemo output{display:block;margin-top:8px;color:#394fc3}
 </style>
 <nav id="side"></nav><aside id="projectPane" aria-label="项目列表" hidden></aside>
 <main><header><button class="plain" title="展开或收起菜单" onclick="$('side').classList.toggle('fold')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button><span id="crumb"></span><i class="grow"></i><button id="devOpen" aria-haspopup="dialog" onclick="openGuide()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/><path d="M6 12h2"/><path d="M6 8h2"/></svg>开发调整说明</button><button class="plain" onclick="route('结构与调整')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>结构与调整</button><em>演示环境</em><b>小</b>小宇</header>
@@ -648,12 +681,12 @@ function enter(){
  if($('landingView').open){$('landingView').close();if($('drawer').open)return}
  const [name,i]=decodeURIComponent(location.hash.slice(1)).split('/')
  current=groupFor(name)||name==='结构与调整'?name:'数据看板'
- sub=third[current]?.[+i]?+i:0;tab=channel=0;clearFilter()
+ sub=third[current]?.[+i]?+i:0;kwView=tab=channel=0;clearFilter()
  if(groupFor(current))expanded.add(groupFor(current))
  sidebar();$('side').querySelector('.current')?.scrollIntoView({block:'nearest'});displayProjects();work.scrollTop=0;paint()
 }
 function changeSub(i){route(current,i)}
-function changeTab(i){tab=i;channel=0;clearFilter();paint()}
+function changeTab(i){kwView=0;tab=i;channel=0;clearFilter();paint()}
 function changeChannel(i){channel=i;clearFilter();paint()}
 const title=(name,right='')=>'<div class="between"><h1>'+name+'</h1>'+right+'</div>'
 const opened=()=>records.filter(openAccount)
@@ -1027,7 +1060,7 @@ function dataFor(){
  const type=zhihu()?3:info.category==='小说推文'?(info.region==='海外'?4:0):info.category==='短剧推广'?1:info.category.includes('漫')?2:5
  const fields=[['书名','作品ID'],['剧名','推广平台'],['剧集名称','授权类型'],['回答标题','专栏'],['作品原名','语种'],['推广平台','任务编号']][type]
  const vals=i=>[type===5?platform(i):type===4?'Chapter '+(i+3):book(i),[821014+i,platform(i),'短剧授权','故事集','英语',code(i)][type]]
- if(tab===0)return schema('员工ID|所属企业|关键词|审核状态|同步主站|创建时间|同步时间|'+fields.join('|'),each((i,id,c)=>[id,c,book(i)+(i+1),state(i),i%5===2?'同步失败':'同步成功',date(i),sampleAgo(i*1.6+.9),...vals(i)]),3,'员工ID / 企业 / 关键词')
+ if(tab===0)return schema('员工ID|所属企业|关键词|审核状态|创建时间|同步时间|'+fields.join('|'),each((i,id,c)=>[id,c,book(i)+(i+1),state(i),date(i),sampleAgo(i*1.6+.9),...vals(i)]),3,'员工ID / 企业 / 关键词')
  if(tab===1)return schema('员工ID|所属企业|关键词|作品标题|平台|审核状态|回填时间',each((i,id,c)=>[id,c,book(i)+(i+1),book(i)+' · 第'+(i+1)+'集',platform(i),state(i),date(i)]),5)
  if(tab===2)return schema('订单号|员工ID|所属企业|关键词|订单金额|结算状态|下单时间',each((i,id,c)=>['B'+code(i),id,c,book(i)+(i+1),yuan(19+i),i%3?'已结算':'待结算',date(i)]),5)
  if(zhihu())return schema('风险词|风险类型|处理方式|更新时间',[['全网最低','夸大宣传','拦截',date(0)],['百分百有效','绝对化用语','拦截',date(2)],['私信领取','引导站外','提示',date(3)]],1)
@@ -1047,6 +1080,147 @@ function dataFor(){
  case '投诉与建议':return schema('反馈编号|用户ID|类型|反馈内容|处理状态|提交时间',each((i,id)=>['F'+code(i),id,i%2?'投诉':'建议',['希望增加批量回填功能','项目订单更新延迟','增加收益趋势对比','绑定平台账号失败'][i%4],i%3?'已处理':'待处理',date(i)]),4)
  }
 }
+// 演示数据中的主站 ID 独立于企业号项目 ID。
+for(const list of Object.values(catalog))list.forEach((p,i)=>p.mainId=i%4===0?p.id+50000:p.id)
+function projectIds(p){
+ return p&&String(p.id)!==String(p.mainId)?'<div class="projectIds"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>项目 ID 不一致</b><span>企业号项目 ID<strong>'+esc(p.id)+'</strong></span><span>主站项目 ID<strong>'+esc(p.mainId)+'</strong></span></div>':''
+}
+const kwViews=['关键词列表','回收站','已删除'],syncStates=['待同步','同步成功','同步失败']
+const retention=30*24*3600*1000,kwStorage='yb-admin-keyword-flow-1'
+let kwView=0
+const kwCache=localRead(kwStorage,{})
+const fmt=t=>stamp(new Date(t))
+const normWord=s=>s.normalize('NFKC').trim().toLowerCase()
+function wordTaken(items,word,exclude){
+ return items.some(r=>r.id!==exclude&&r.state!==2&&normWord(r.word)===normWord(word))
+}
+function getWords(p,rows){
+ const key=String(p.id)
+ if(!kwCache[key]){
+ kwCache[key]=rows.map((r,i)=>{
+ const days=[1,6,13,22,29,31,42,48][i-10],deleted=days?sampleTime-days*86400000:null
+ const state=!deleted?0:days<30?1:2
+ const changed=deleted?(state===2?deleted+retention:deleted):sampleTime-(i*1.6+1)*3600000
+ return {id:'KW'+p.id+'-'+(100+i),word:r[2],state,deleted,expires:deleted?deleted+retention:null,changed,
+ created:deleted?deleted-86400000:changed,version:state+1,source:deleted?'用户主动删除':'',log:[],
+ sync:[2,11,16].includes(i)?'同步失败':'同步成功',synced:changed+60000}
+ })
+ remember(kwStorage,kwCache)
+ }
+ const items=kwCache[key]
+ expireWords(p,items,Date.now())
+ return items
+}
+function transitionWord(p,r,version,action,now=Date.now()){
+ if(!r||r.version!==version)return '记录已变更，请刷新后重试'
+ if(!p.mainId)return '缺少主站项目映射'
+ if(action==='用户主动删除'){
+ if(r.state!==0)return '仅正常列表的关键词可以移入回收站'
+ r.deleted=now;r.expires=now+retention;r.source=action;r.state=1
+ }else{
+ if(r.state!==1||r.source!=='用户主动删除')return '当前记录不在回收站'
+ if(action==='用户恢复'){
+ if(now>=r.expires)return '已到期，无法恢复'
+ if(wordTaken(kwCache[p.id],r.word,r.id))return '关键词已被占用，无法重复恢复'
+ r.state=0;r.deleted=null;r.expires=null;r.source=''
+ }else if(action==='到期软删除'){
+ if(now<r.expires)return '未到期，跳过处理'
+ r.state=2
+ }else return '无效操作'
+ }
+ r.version++;r.changed=now;r.log.unshift([fmt(now),action]);r.sync='待同步';r.synced=null
+ remember(kwStorage,kwCache)
+ return ''
+}
+function expireWords(p,items,now){
+ let changed=false
+ for(const r of items)if(r.state===1&&r.expires<=now&&!transitionWord(p,r,r.version,'到期软删除',now))changed=true
+ return changed
+}
+function syncTableActive(){return current==='品牌项目'&&tab<3||current==='海外项目'}
+function kwSwitch(i){kwView=i;clearFilter();paint()}
+function kwHeader(items){
+ const counts=kwViews.map((_,i)=>items.filter(r=>r.state===i).length)
+ const b=(i,icon)=>button(icon+kwViews[i]+' <small>'+counts[i]+'</small>','kwSwitch('+i+')',kwView===i?'on':'')
+ return '<div class="kwHead"><div>'+(kwView?button('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>返回关键词列表','kwSwitch(0)','backKey'):'')+'<h2>'+kwViews[kwView]+' <small>共 '+counts[kwView]+' 条</small></h2></div><div>'+b(1,'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>')+b(2,'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>')+'</div></div>'+
+ (kwView?'<div class="kwHint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'+(kwView===1?'仅展示用户主动删除的关键词。删除后 30 天内可由原用户恢复，期间仍占用关键词。':'保留已到期的软删除记录及原始关联，仅供查询，无法恢复。')+'</div>':'')
+}
+const mockSync=localRead('yb-project-sync-status-v1',{})
+function syncRows(){
+ const p=catalog[current][sub],base=dataFor(),isKW=current==='品牌项目'&&tab===0
+ const records=isKW?getWords(p,base.rows):null
+ const type=isKW?kwViews[kwView]:current==='海外项目'&&tab?(channel?'链接申领':'口令申领'):tab===1?'回填':'订单'
+ let fields=base.head.slice()
+ if(isKW)fields=kwView?['员工ID','所属企业','关键词','审核状态','删除时间',kwView===1?'到期时间':'软删除时间']:base.head.slice()
+ const data=base.rows.map((cells,i)=>{
+ const kw=records?.[i]
+ const key=kw?.id||p.id+'-'+type+'-'+(type==='回填'?i+1:cells[0])
+ const row=kw?[...cells.slice(0,4),...(kwView?[fmt(kw.deleted),fmt(kwView===1?kw.expires:kw.changed)]:[fmt(kw.created),kw.synced?fmt(kw.synced):'-',...cells.slice(6)])]:cells
+ const sync=kw||mockSync[key]||{sync:i%7===2?'同步失败':i===4?'待同步':'同步成功',synced:i===4?null:sampleTime-(i*1.6+.9)*3600000}
+ return {i,key,kw,row,sync}
+ }).filter(r=>!r.kw||r.kw.state===kwView)
+ const filtered=data.filter(x=>matches('q',...x.row,x.key)&&same('condition',x.row[base.filter])&&same('sync',x.sync.sync))
+ const opts=[...new Set(base.rows.map(r=>r[base.filter]))]
+ const headers=[...fields,'同步状态']
+ dataset={p,type,records,base,fields,data,filtered,head:headers,rows:data.map(v=>[...v.row,v.sync.sync])}
+ const form='<form class="tools" onsubmit="searchRows(event)"><input name="q" placeholder="'+(base.placeholder||'搜索关键词')+'" value="'+esc(criteria.q||'')+'">'+(base.filter>=0?optionFilter('condition',base.head[base.filter],opts):'')+optionFilter('sync','同步状态',syncStates)+'<div class="row"><button type="button" onclick="clearFilter();paint()">重置</button><button class="primary">'+searchIcon+'查询</button></div></form>'
+ const pages=Math.max(1,Math.ceil(filtered.length/10));pg=Math.min(pg,pages)
+ return (isKW?kwHeader(records):'')+form+table([...headers,'操作'],filtered.slice((pg-1)*10,pg*10).map(x=>{
+ const sync=x.sync.sync,action='syncInfo('+x.i+')'
+ return [...x.row.map((v,i)=>fields[i].endsWith('时间')?time(v==='-'?'':v):fields[i]==='所属企业'?personCell(v):'<span class="clip" title="'+esc(v)+'">'+statusCell(v)+'</span>'),
+ button(tag(sync,sync==='同步成功'?'ok':sync==='同步失败'?'off':'pending'),action,'syncBadge'),button('详情',action,'link')]
+ }))+ '<footer>共 '+filtered.length+' 条　'+(pg>1?button('上一页','pg--;paint()',''):'')+pg+' / '+pages+(pg<pages?button('下一页','pg++;paint()',''):'')+'</footer>'
+}
+function syncInfo(i){
+ const {p,type,records,fields,data,base}=dataset,x=data.find(v=>v.i===i)
+ if(!x)return
+ const {kw,sync,row,key}=x,failed=sync.sync==='同步失败'
+ const version=kw?.version
+ const detail=kw?base.head.map((field,n)=>[field,n===4?fmt(kw.created):n===5?(kw.synced?fmt(kw.synced):'-'):base.rows[i][n]]):fields.map((k,n)=>[k,row[n]])
+ const extra=kw&&kw.state?[['删除来源',kw.source],['删除时间',fmt(kw.deleted)],['到期时间',fmt(kw.expires)],...(kw.state===2?[['软删除时间',fmt(kw.changed)]]:[])]:[]
+ const status=[['主站项目 ID',p.mainId],['业务记录 ID',key],['同步状态',sync.sync],['最近同步时间',sync.synced?fmt(sync.synced):'-'],...(failed?[['失败原因','主站响应超时，尚未收到成功回执']]:[])]
+ const demo=kw&&kw.state!==2?'<details class="kwDemo"><summary>模拟用户操作 · 仅原型可用</summary><p>模拟原用户在员工端操作，仅修改本机示例数据。</p><div class="row"><input aria-label="校验关键词" id="verifyWord" value="'+esc(kw.word)+'"><button id="wordCheck">校验唯一性</button></div><output id="wordResult"></output><button id="kwAction" class="outline">'+(kw.state?'模拟用户恢复':'模拟用户删除')+'</button></details>':''
+ show('drawer',type+'详情','<div class="kwSummary"><h2>'+esc(kw?kw.word:p.name)+' '+statusCell(sync.sync)+'</h2><p>'+esc(kw?p.name+' · ':'')+'企业号项目 ID '+p.id+'</p></div>'+
+ (kw&&kw.state?'<h3>'+kwViews[kw.state]+'</h3>'+attrs(extra)+'<p class="tipline">'+(kw.state===2?'已软删除，不可恢复。原记录、订单和收益关联保留。':'原用户可在到期前恢复到原项目。')+'</p>':'')+
+ '<h3>同步主站</h3>'+attrs(status)+(sync.sync!=='同步成功'?'<button id="retryProject" class="outline">'+(failed?'模拟重试':'模拟同步')+'</button>':'')+
+ '<h3>原始记录</h3>'+attrs(detail.filter(([k])=>k!=='同步时间'))+(kw?.log.length?'<h3>状态变更</h3>'+attrs(kw.log):'')+demo,
+ kw?'<button class="outline" onclick="openGuide(guideNames.indexOf(\'项目管理\'),2)">回收与同步规则</button>':'')
+ $('drawer').querySelector('footer button').textContent='关闭'
+ if($('retryProject'))$('retryProject').onclick=()=>{
+ if(kw){expireWords(p,records,Date.now());if(version!==kw.version){$('drawer').close();paint();note('状态已变更，请核对最新记录');return}}
+ if(!p.mainId)return
+ Object.assign(sync,{sync:'同步成功',synced:Date.now()})
+ if(kw)remember(kwStorage,kwCache)
+ else{mockSync[key]=sync;remember('yb-project-sync-status-v1',mockSync)}
+ $('drawer').close();paint();note('主站同步成功（模拟）')
+ }
+ if(!demo)return
+ $('wordCheck').onclick=()=>{
+ const word=$('verifyWord').value
+ expireWords(p,records,Date.now())
+ $('wordResult').textContent=!normWord(word)?'请输入关键词':wordTaken(records,word)?'关键词已在正常列表或回收站中占用':'该关键词未被占用'
+ }
+ $('kwAction').onclick=()=>{
+ const restore=kw.state===1
+ show('modal',restore?'模拟用户恢复':'模拟用户删除',restore?'恢复后将返回原项目的关键词列表。':'仅模拟用户主动删除，30 天内可恢复。','<button id="applyKW" class="primary">确认模拟</button>')
+ $('applyKW').onclick=()=>{
+ const now=Date.now();expireWords(p,records,now)
+ const err=transitionWord(p,kw,version,restore?'用户恢复':'用户主动删除',now)
+ $('modal').close();$('drawer').close();paint()
+ note(err||(restore?'已返回关键词列表，等待同步主站':'已移入回收站，等待同步主站'))
+ }
+ }
+}
+function sweepKeywords(){
+ let activeChanged=false
+ for(const p of catalog['品牌项目']){
+ if(kwCache[p.id]&&expireWords(p,kwCache[p.id],Date.now())&&current==='品牌项目'&&!tab&&catalog[current][sub]===p)activeChanged=true
+ }
+ if(activeChanged)paint()
+}
+setInterval(sweepKeywords,30000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sweepKeywords()})
+
 function browse(){
  const {head,rows,filter,placeholder}=dataset=dataFor(),edit=current==='工具配置'
  const options=[...new Set(rows.map(r=>r[filter]))]
@@ -1569,6 +1743,7 @@ const chapters=[
  ['项目列与切换',[
  ['前端','在主菜单右侧增加独立滚动列。首次进入选首个项目，从看板进入优先选指定项目。项目 ID、名称支持实时模糊搜索，英文忽略大小写。'],
  ['交互','搜索只过滤项目列，不自动切换右侧数据。无结果提供清空搜索。选择项目后高亮并回到首个标签，清除记录查询和分页。品牌与海外切换时重置项目搜索。'],
+ ['项目 ID','品牌与海外项目均在页面顶部比对两端 ID。不同则并列展示企业号项目 ID 和主站项目 ID，一致时不重复提示。ID 不同不代表同步异常。主站请求按有效映射发送，不得直接拿企业号 ID 替代。映射缺失或失效时拦截错误写入并提示核对。'],
  ['后端','按项目 ID 关联数据，分别返回赛道、区域、主站同步和上下线状态。失败与下线含义不同，已下线项目仍可查历史。不同项目快速切换时丢弃旧请求结果。']
  ]],
  ['品牌项目',[
@@ -1576,6 +1751,19 @@ const chapters=[
  ['列表','基础标签为关键词、回填、订单。关键词展示员工 ID、所属企业 ID 与昵称、关键词、审核状态、主站同步结果、创建与同步时间。按项目动态表单追加字段名与值。'],
  ['组合提词','字节系列按主站配置展示该项目参与的分组，列出组 ID、组名、各成员项目 ID 与名称，标识当前项目，仅可查看。知乎系列增加风险词列表。'],
  ['联调','由主站下发项目支持的标签、动态字段定义和组合关系，禁止仅凭项目名称推断权限。无组合配置时不展示虚构记录。']
+ ]],
+ ['关键词回收与主站同步',[
+ ['页面入口','关键词列表右上方放置「回收站」「已删除」两个按钮。默认展示正常词。切换列表重置当前筛选与分页，切换项目返回正常列表。管理端查询记录，删除和恢复由原用户在员工端发起。'],
+ ['主动删除','校验用户、企业、项目、关键词归属及操作权限。只有用户主动删除才进入回收站，保留原记录 ID、审核状态、删除原因、操作者、服务端删除时间、到期时间和版本。其他原因移除的词不进入此列表。'],
+ ['30 天边界','到期时间为本次删除成功时间加 30 × 24 小时。服务端当前时间早于到期时间才可恢复。达到到期时间即不可恢复，管理端归入已删除，用户端隐藏。任务延迟不得延长可恢复期。'],
+ ['恢复','重新核对原项目、有效主站映射、当前用户身份、企业归属、记录状态、版本和唯一性。只允许恢复本人名下未到期的主动删除记录。恢复原 ID 和原审核状态，返回原项目关键词列表，保留历史订单、收益及操作日志。再次删除重新计算期限。'],
+ ['软删除','定时任务按到期时间分批扫描。仅对当前版本仍在回收站且到期的记录置软删除标记，记录实际处理时间和操作来源。禁止物理删除或清除原始关联。已删除记录只读，不提供恢复。'],
+ ['唯一校验','正常词和回收站共同占用唯一键。新增、导入、修改、跨端同步及恢复均校验。恢复排除当前记录自身，冲突时返回占用原因，不覆盖原词。软删除后释放占用，保留旧词 ID；同名新词使用新 ID。'],
+ ['并发校验','校验和写入同一事务，按记录 ID、状态、版本和到期时间做条件更新，唯一约束兜底。恢复成功后旧任务跳过；到期先提交则拒绝恢复。重复请求按业务事件 ID 幂等处理，旧删除任务不得处理新一轮删除。'],
+ ['主站同步','正常词、用户删除、用户恢复、到期软删除、作品回填、品牌及海外订单、海外口令与链接申领均须同步。每次申领独立记录。各列表操作列前统一显示同步状态，可按状态筛选，详情显示同步时间和失败原因。'],
+ ['联调','以主站项目 ID、业务类型、记录 ID 和版本标识一次同步。业务变更与待同步事件同事务写入，收到成功回执后才标记同步成功。失败保留原因并按最新状态重试；同版本重复回调只处理一次，旧版本不得覆盖新版本。同步状态独立于审核、结算、项目上下线。'],
+ ['验收','覆盖删除后重提同词、恢复前一秒、到期时刻、过期后恢复、重复恢复、恢复后再次删除、任务重跑、迟到回执和主站超时。确认三张列表互斥、历史流水保留、两个申领渠道均可查同步结果。'],
+ ['待确认','原型按同一主站项目内跨员工联合判重，去首尾空格、统一全半角及英文大小写。跨项目占用范围、软删除后重提策略及标准化规则需与主站词库最终约定。演示动作仅写本机，不授予后台代删或代恢复权限。']
  ]],
  ['海外项目',[
  ['前端','按具体产品展示 ID、名称、图标、海外故事或海外短剧、同步状态和上下线状态。订单列表与推广记录分开，推广记录再分口令和链接。'],
@@ -1773,15 +1961,15 @@ function paint(){
  else{
  const brand=current==='品牌项目',over=current==='海外项目'
  const project=catalog[current]?.[sub]
- body=project?title('<span class="nameLine">'+(over?projectIcon(sub):'')+item+'<small>ID '+project.id+'</small></span>',projectTags(project)):title(current)
- body+='<div class="box">'
+ body=project?projectIds(project)+title('<span class="nameLine">'+(over?projectIcon(sub):'')+item+'<small>ID '+project.id+'</small></span>',projectTags(project)):title(current)
+ body+='<div class="box '+(syncTableActive()?'syncPanel':'')+'">'
  if(brand||over){
  const labels=brand?['关键词列表','回填列表','订单列表',...(zhihu()?['风险词列表']:groupConfig.some(g=>g.members.includes(sub))?['组合提词']:[])]:['订单列表','推广记录']
  body+=choices(labels,tab,'changeTab')
  if(over)body+=tab?'<div class="between" style="margin-bottom:18px">'+choices(['口令推广','链接推广'],channel,'changeChannel','segments')+'<span class="subtle">每次申领生成一条记录</span></div>':'<p class="subtle">仅展示企业号申领的口令或推广链接产生的订单</p>'
  }else if(item)body+=choices(third[current],sub,'changeSub')
  if(current==='一键代发'&&!sub)body+='<div style="margin:0 0 20px">'+metrics([['稿件总数',1800],['占用中',110],['累计领取',1400],['已回填',1120]])+'</div>'
- body+=(current==='用户列表'?userList():current==='站内消息'?noticeTable():current==='消息推送'?pushList():brand&&tab===3&&!zhihu()?bundles():browse())+'</div>'
+ body+=(syncTableActive()?syncRows():current==='用户列表'?userList():current==='站内消息'?noticeTable():current==='消息推送'?pushList():brand&&tab===3&&!zhihu()?bundles():browse())+'</div>'
  }
  work.innerHTML='<div class="stack">'+body+'</div>'
  if(current==='前台配置')bindPrefs()
