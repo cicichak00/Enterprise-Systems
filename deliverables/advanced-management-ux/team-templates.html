@@ -473,7 +473,7 @@ function returnToTemplateSource(){const from=new URLSearchParams(location.search
 </style>
 <script>
 fields=function(t){return `<div class="card"><label>分成方式 <select id="templateRule"><option value="pool" ${t.ruleType==='pool'?'selected':''}>收益池分成</option><option value="independent" ${t.ruleType!=='pool'?'selected':''}>独立分成</option></select></label></div><div class="card"><h2>组长本人出单</h2>组长获得 <input id="own" type="number" min="0" max="100" value="${t.own??''}"> %<div id="ownCalc" class="summary"></div></div><div class="card"><h2>组员出单</h2><label id="memberLabel"></label> <input id="member" type="number" min="0" max="100" value="${t.ruleType==='pool'?(t.poolMemberRate??''):(t.member??'')}"> %<div id="templateBonusRow">组长获得 <input id="bonus" type="number" min="0" max="100" value="${t.bonus??''}"> %</div><div id="memberCalc" class="summary"></div></div><div class="card"><h2>组长权限</h2><label><input id="view" type="checkbox" ${t.view?'checked':''}>查看成员数据</label><label><input id="nick" type="checkbox" ${t.nick?'checked':''}>邀请员工加入团队</label></div>`};
-bindCalc=function(){function update(){let pool=$('#templateRule').value==='pool',o=+$('#own').value,m=+$('#member').value,b=+$('#bonus').value;$('#memberLabel').textContent=pool?'组员占收益池':'组员获得';$('#templateBonusRow').hidden=pool;$('#ownCalc').textContent=`每100元：组长${o}元，企业主${100-o}元`;$('#memberCalc').textContent=`每100元：组员${pool?+(o*m/100).toFixed(2):m}元，组长${pool?+(o*(100-m)/100).toFixed(2):b}元，企业主${pool?100-o:100-m-b}元`};['own','member','bonus'].forEach(k=>$('#'+k).oninput=update);$('#templateRule').onchange=()=>{if(!confirm('切换方式将清空分成比例，是否继续？')){$('#templateRule').value=$('#templateRule').value==='pool'?'independent':'pool';return}['own','member','bonus'].forEach(k=>$('#'+k).value='');update()};update()};
+bindCalc=function(){function update(){let pool=$('#templateRule').value==='pool',o=+$('#own').value,m=+$('#member').value,b=+$('#bonus').value;$('#memberLabel').textContent=pool?'组员分成比例':'组员获得';$('#templateBonusRow').hidden=pool;$('#ownCalc').textContent=`每100元：组长${o}元，企业主${100-o}元`;$('#memberCalc').textContent=`每100元：组员${pool?+(o*m/100).toFixed(2):m}元，组长${pool?+(o*(100-m)/100).toFixed(2):b}元，企业主${pool?100-o:100-m-b}元`};['own','member','bonus'].forEach(k=>$('#'+k).oninput=update);$('#templateRule').onchange=()=>{if(!confirm('切换方式将清空分成比例，是否继续？')){$('#templateRule').value=$('#templateRule').value==='pool'?'independent':'pool';return}['own','member','bonus'].forEach(k=>$('#'+k).value='');update()};update()};
 read=function(){let type=$('#templateRule').value,keys=type==='pool'?['own','member']:['own','member','bonus'];let r={ruleType:type};for(let k of keys){let el=$('#'+k);if(el.value===''||!Number.isInteger(+el.value)||+el.value<0||+el.value>100){toast('分成比例请填写0～100的整数');return null}r[k]=+el.value}if(type==='pool'){r.poolMemberRate=r.member;r.member=+(r.own*r.poolMemberRate/100).toFixed(2);r.bonus=+(r.own*(100-r.poolMemberRate)/100).toFixed(2)}else if(r.member+r.bonus>100){toast('组员与组长比例合计不能超过100%');return null}r.view=$('#view').checked;r.nick=$('#nick').checked;return r};
 const dualRuleSummary=ruleSummary;ruleSummary=function(t){return `<div class="tag">${t.ruleType==='pool'?'收益池分成':'独立分成'}</div>`+dualRuleSummary(t)+(t.ruleType==='pool'?`<p class="muted">组员占收益池 ${t.poolMemberRate}%</p>`:'')};
 if(location.hash==='#templates')nav('template');
@@ -493,7 +493,7 @@ const nullableBindCalc=bindCalc;bindCalc=function(){nullableBindCalc();let updat
 .template-form-page{padding-bottom:100px!important}.template-form-page .card{padding:14px!important;margin-bottom:10px!important}.template-form-page .card h2{font-size:14px;margin:0 0 12px}.template-form-page .rate-form-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:13px}.rate-form-input{display:flex;align-items:center;gap:5px;flex-shrink:0}.template-form-page input[type=number]{width:85px!important;margin:0!important;padding:9px!important;text-align:right}.template-form-page .summary{margin-top:12px;padding:10px;font-size:12px;line-height:1.7}.template-form-page #templateRule{padding:9px;max-width:185px}.template-form-page #templateBonusRow[hidden]{display:none}.template-form-page .card>label:not(.rate-form-row){display:flex;align-items:center;gap:9px;margin:8px 0}.template-form-page .footer{z-index:5;background:#fff;padding:10px 12px!important;gap:10px}.template-form-page .footer button{margin:0!important;min-height:40px}.template-form-page input[type=checkbox]{flex-shrink:0}
 </style>
 
-<script src="commission-calculator.js"></script>
+<script src="commission-calculator.js?v=two-step"></script>
 <script>
 const compactTemplateForm=templateForm;
 templateForm=function(index){compactTemplateForm(index);let app=document.getElementById('app');let cards=[...app.querySelectorAll(':scope > .card')];let combined=document.createElement('section');combined.className='compact-template-form';if(cards.length){cards[0].before(combined);cards.forEach(card=>combined.append(card))}let type=document.getElementById('templateRule');let calculator=document.getElementById('openCommissionCalc');if(type&&calculator)type.closest('label').append(calculator)};
@@ -564,3 +564,10 @@ const twoDecimalBindCalc=bindCalc;bindCalc=function(){twoDecimalBindCalc();funct
 </script>
 
 <script src="template-reuse-update.js"></script>
+
+<script>
+if (location.hash === '#calculator') {
+  templateForm(-1);
+  requestAnimationFrame(() => document.getElementById('openCommissionCalc').click());
+}
+</script>
