@@ -1,36 +1,124 @@
-(()=>{let sheet=document.createElement('dialog');sheet.className='commission-sheet';sheet.innerHTML=`<div class="calc-handle"></div><div class="calc-title"><b>分成计算器</b><button id="calcClose">×</button></div><div class="calc-body"><p>试算不影响当前配置，点击“填入当前配置”后应用。</p><label>订单可分配收益（元）<input id="calcAmount" type="number" min="0" value="100"></label><div id="calcQuick">${[100,500,1000].map(n=>`<button data-amount="${n}">${n}元</button>`).join('')}</div><label>分成模式<select id="calcMode"><option value="pool">收益池</option></select></label><div id="calcInputs"></div><div id="calcResult" aria-live="polite"></div></div><div class="calc-actions"><button id="calcReset">重置</button><button id="calcFill">填入当前配置</button></div>`;document.body.append(sheet);
-const body=sheet.querySelector('.calc-body');
-const overview=document.createElement('section');overview.className='calc-module calc-overview';
-const overviewTitle=document.createElement('h3');overviewTitle.textContent='试算结果';overview.append(overviewTitle);
-const intro=body.querySelector('p');overview.append(intro);
-const amountLabel=body.querySelector('#calcAmount').closest('label');overview.append(amountLabel);
-overview.append(body.querySelector('#calcQuick'));overview.append(body.querySelector('#calcResult'));
-const configuration=document.createElement('section');configuration.className='calc-module calc-configuration';
-const configurationTitle=document.createElement('h3');configurationTitle.textContent='分成配置';configuration.append(configurationTitle);
-const hiddenMode=body.querySelector('#calcMode').closest('label');hiddenMode.hidden=true;hiddenMode.style.display='none';configuration.append(hiddenMode);configuration.append(body.querySelector('#calcInputs'));
-body.replaceChildren(overview,configuration);
-let q=id=>sheet.querySelector('#'+id),values={own:null,poolA:null,poolB:null,enterprise:null,leader:null,member:null};function inputs(){let pool=q('calcMode').value==='pool';q('calcInputs').innerHTML=(pool?[['poolA','组长分成比例（收益池）'],['poolB','组员占池比例']]:[['own','组长本人出单 · 组长比例'],['enterprise','组员出单 · 企业主比例'],['leader','组员出单 · 组长比例'],['member','组员出单 · 组员比例']]).map(([k,label])=>`<label>${label}<span><input type="number" min="0" max="100" step="1" data-key="${k}" value="${values[k]??''}" placeholder="请输入"> %</span></label>`).join('');compute()}
-function compute(){let amount=+q('calcAmount').value,pool=q('calcMode').value==='pool',keys=pool?['poolA','poolB']:['own','enterprise','leader','member'];let valid=q('calcAmount').value!==''&&Number.isFinite(amount)&&amount>=0&&keys.every(k=>values[k]!==null&&Number.isInteger(values[k])&&values[k]>=0&&values[k]<=100);let sum=values.enterprise+values.leader+values.member;if(!pool&&sum>100)valid=false;q('calcFill').disabled=!valid;if(!valid){q('calcResult').textContent=!pool&&sum>100?'三方比例合计不能超过100%，请调整。':keys.some(k=>values[k]===null)?'请先设置分成比例，查看预计收益。':'分成比例请输入0～100的整数。';return}let cents=Math.round(amount*100),m,l,e;if(pool){let p=Math.floor(cents*values.poolA/100);m=Math.floor(p*values.poolB/100);l=p-m;e=cents-p}else{m=Math.floor(cents*values.member/100);l=Math.floor(cents*values.leader/100);e=cents-m-l}q('calcResult').innerHTML=[['企业主',e],['组长',l],['组员',m]].map(([name,n])=>`<div>${name}<b>${(n/100).toFixed(2)}元</b><small>${amount? (n/cents*100).toFixed(2):'0.00'}%</small></div>`).join('')+`<p>${pool?'组员按池内比例分成，池内剩余归组长。':'以上为组员出单；组长本人出单获得'+values.own+'%。合计'+sum.toFixed(2)+'%；剩余'+(100-sum).toFixed(2)+'%及尾差归企业主。'}</p>`}
-function open(){let advanced=typeof state!=='undefined';let mode=advanced?state.ruleType:document.getElementById('templateRule')?.value;q('calcAmount').value=100;values={own:null,poolA:null,poolB:null,enterprise:null,leader:null,member:null};if(advanced){values.own=state.personal??null;values.poolA=state.personal??null;values.poolB=state.team??null;values.member=state.team??null;values.leader=state.bonus??null;values.enterprise=values.member!==null&&values.leader!==null?100-values.member-values.leader:null}else if(mode){let get=id=>{let value=document.getElementById(id)?.value;return value===undefined||value===''?null:Number(value)};values.own=get('own');values.poolA=get('own');values.poolB=get('member');values.member=get('member');values.leader=get('bonus');values.enterprise=values.member!==null&&values.leader!==null?100-values.member-values.leader:null}q('calcMode').value='pool';inputs();sheet.showModal()}
-q('calcMode').onchange=inputs;sheet.oninput=e=>{if(e.target.dataset.key)values[e.target.dataset.key]=e.target.value===''?null:+e.target.value;compute()};q('calcClose').onclick=()=>sheet.close();q('calcReset').onclick=()=>{values={own:null,poolA:null,poolB:null,enterprise:null,leader:null,member:null};q('calcMode').value='pool';q('calcAmount').value=100;inputs()};q('calcQuick').onclick=e=>{if(e.target.dataset.amount){q('calcAmount').value=e.target.dataset.amount;compute()}};sheet.onclick=e=>{if(e.target===sheet)sheet.close()};let touchY;sheet.querySelector('.calc-handle').ontouchstart=e=>touchY=e.touches[0].clientY;sheet.querySelector('.calc-handle').ontouchend=e=>{if(e.changedTouches[0].clientY-touchY>45)sheet.close()};sheet.onfocusin=e=>setTimeout(()=>e.target.scrollIntoView({block:'nearest',behavior:'smooth'}),200);
-q('calcFill').onclick=()=>{let mode=q('calcMode').value;if(typeof state!=='undefined'){if(state.role!=='leader')return;state.ruleType=mode;if(mode==='pool'){state.personal=values.poolA;state.team=values.poolB;state.bonus=null}else{state.personal=values.own;state.team=values.member;state.bonus=values.leader}selectedTemplate='';renderTemplates();render()}else{document.getElementById('templateRule').value=mode;document.getElementById('member').value=mode==='pool'?values.poolB:values.member;document.getElementById('bonus').value=mode==='pool'?'':values.leader;document.getElementById('own').value=mode==='pool'?values.poolA:values.own;bindCalc()}sheet.close()};
-function attach(){if(typeof state!=='undefined')return;let advanced=false,target=advanced?document.getElementById('ruleSelector'):document.getElementById('templateRule')?.closest('.card');if(!target)return;let existing=document.getElementById('openCommissionCalc');if(existing){existing.hidden=advanced&&state.role!=='leader';if(!advanced){let top=document.querySelector('.template-basic-module');if(top&&existing.parentElement!==top)top.append(existing);document.querySelectorAll('.template-calculator-trigger').forEach(b=>b.remove())}return}let b=document.createElement('button');b.id='openCommissionCalc';b.type='button';b.textContent='分成计算器';b.onclick=open;if(advanced){target.after(b);b.hidden=state.role!=='leader'}else (document.querySelector('.template-basic-module')||target).append(b)}new MutationObserver(attach).observe(document.getElementById('app')||document.querySelector('main'),{childList:true,subtree:true});attach();let style=document.createElement('style');style.textContent=`.commission-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,430px);height:82dvh;max-height:85dvh;border:0;border-radius:18px 18px 0 0;padding:0;overflow:hidden}.commission-sheet::backdrop{background:#17213980}.calc-handle{height:20px;cursor:grab}.calc-handle:after{content:'';display:block;width:40px;height:4px;background:#c7cad6;border-radius:4px;margin:auto;position:relative;top:8px}.calc-title{display:flex;justify-content:space-between;align-items:center;padding:0 18px 10px}.calc-body{height:calc(100% - 130px);overflow:auto;padding:0 18px 20px}.calc-body label{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:14px 0;gap:10px}.calc-body input{width:95px!important;padding:9px;border:1px solid #dfe1ee;border-radius:6px}.calc-body select{width:145px}.calc-actions{position:absolute;bottom:0;display:flex;gap:10px;padding:12px 18px;background:white;width:100%}.calc-actions button{flex:1}#calcFill{background:#8076cf;color:white}#calcFill:disabled{opacity:.4}#calcResult{background:#f1effb;padding:12px;border-radius:10px}#calcResult>div{display:flex;justify-content:space-between;margin:10px 0;font-size:13px}#calcResult small{display:inline}#calcQuick{display:flex;gap:8px}.calc-body p{font-size:11px;color:#85899a;line-height:1.8}#openCommissionCalc{font-size:12px;color:#7669c3;margin:5px 0}`;style.textContent+=`
-.commission-sheet .calc-module{padding:9px 10px;margin-bottom:8px}.commission-sheet .calc-body{padding:9px 12px}.commission-sheet .calc-body label{margin:7px 0}.commission-sheet .calc-module h3{margin-bottom:5px}.commission-sheet #calcResult{font-size:12px;line-height:1.7}.commission-sheet #calcResult p{font-size:10px;margin-top:5px;padding-top:5px}.commission-sheet .calc-body input{height:31px}.commission-sheet #calcQuick{margin:4px 0 7px}.commission-sheet .calc-body .calc-module>p{font-size:10px;margin-bottom:6px}
+(()=>{
+if(typeof state!=='undefined')return;
+const sheet=document.createElement('dialog');
+sheet.className='commission-sheet';
+sheet.setAttribute('aria-labelledby','calcHeading');
+sheet.innerHTML=`
+<div class="calc-handle"></div>
+<div class="calc-title"><b id="calcHeading">分成计算器</b><button id="calcClose" aria-label="关闭">×</button></div>
+<div class="calc-body">
+  <section class="calc-module calc-summary">
+    <h4>预计分成结果<span>单位：元</span></h4>
+    <div id="calcResult" aria-live="polite"></div>
+    <div class="trial-row">
+      <label>可分配收益<span><input id="calcAmount" type="number" inputmode="decimal" min="0" step=".01">元</span></label>
+      <div id="calcQuick">${[100,500,1000].map(n=>`<button data-amount="${n}" aria-label="试算${n}元">${n}</button>`).join('')}</div>
+    </div>
+  </section>
+  <section class="rates">
+    <label>团队分成比例<span><input id="poolA" type="number" inputmode="numeric" min="0" max="100" placeholder="请输入">%</span></label>
+    <label>组员分成比例<span><input id="poolB" type="number" inputmode="numeric" min="0" max="100" placeholder="请输入">%</span></label>
+    <div id="splitNote" aria-live="polite"></div>
+  </section>
+</div>
+<div class="calc-actions"><button id="calcReset">重置</button><button id="calcFill">填入当前配置</button></div>`;
+document.body.append(sheet);
+const q=id=>sheet.querySelector('#'+id);
+const money=n=>(n/100).toFixed(2);
+function compute(){
+  const amount=q('calcAmount').valueAsNumber;
+  const a=q('poolA').valueAsNumber,b=q('poolB').valueAsNumber;
+  const cents=Math.round(amount*100);
+  const validAmount=Number.isSafeInteger(cents)&&amount>=0;
+  const rate=n=>Number.isInteger(n)&&n>=0&&n<=100;
+  const ready=validAmount&&rate(a),complete=ready&&rate(b);
+  const team=Math.floor(cents*a/100),owner=cents-team;
+  const member=Math.floor(team*b/100),leader=team-member;
+  q('calcQuick').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.amount===amount));
+  const invalid=['poolA','poolB'].find(id=>{
+    const field=q(id);
+    return field.validity.badInput || (field.value!==''&&!rate(field.valueAsNumber));
+  });
+  const note=q('splitNote');
+  note.classList.toggle('error',!!invalid||!validAmount);
+  note.textContent=!validAmount?'请输入有效的可分配收益。':invalid?
+    (invalid==='poolA'?'团队':'组员')+'分成比例须为 0～100 的整数。':
+    ready?`组员从团队的 ${money(team)} 元中分成，剩余归组长。`:
+    '组员出单时，按团队所得分成，剩余归组长。';
+  q('calcFill').disabled=!complete;
+  const show=(value,valid)=>valid?money(value):'—';
+  q('calcResult').innerHTML=`<table aria-label="两种出单情况下各方预计所得（元）">
+    <thead><tr><th>出单方</th><th>企业主</th><th>组长</th><th>组员</th></tr></thead>
+    <tbody><tr><th scope="row">组长出单</th><td>${show(owner,ready)}</td><td class="earned">${show(team,ready)}</td><td aria-label="不参与">—</td></tr>
+    <tr><th scope="row">组员出单</th><td>${show(owner,ready)}</td><td>${show(leader,complete)}</td><td class="earned">${show(member,complete)}</td></tr></tbody></table>`;
 
-.commission-sheet[open]{display:flex;flex-direction:column;height:84dvh;max-height:calc(100dvh - 24px);width:100%;max-width:430px;max-height:calc(100dvh - 24px);margin:0 auto;border-radius:18px 18px 0 0;box-sizing:border-box}
-.calc-handle{flex:0 0 18px;touch-action:none}.calc-title{flex:0 0 auto;padding:0 16px 10px;border-bottom:1px solid #eeeef5}.calc-title b{font-size:15px}.calc-title button{padding:5px 10px;min-height:30px;border:0;background:#f2f0fb}
-.calc-body{flex:1;min-height:0;height:auto!important;overflow-y:auto;padding:12px 14px;overscroll-behavior:contain;background:#f6f7fb;scroll-padding:18px}
-.calc-module{background:white;border:1px solid #ebedf4;border-radius:11px;padding:12px;margin:0 0 10px}.calc-module h3{font-size:12px;margin:0 0 8px;color:#555d75}.calc-body .calc-module>p{font-size:10px;margin:0 0 9px;line-height:1.65}.calc-body label{margin:9px 0;line-height:1.6;font-size:12px;gap:8px}.calc-body label>span{display:flex;align-items:center;gap:4px;flex-shrink:0}.calc-body input{box-sizing:border-box;width:80px!important;height:34px;padding:6px 8px!important;margin:0!important;text-align:right;font-size:13px}.calc-body select{width:135px;padding:7px;font-size:12px;height:35px}
-#calcQuick{gap:6px;justify-content:flex-end;margin:6px 0 10px}#calcQuick button{padding:5px 10px;font-size:11px;min-height:29px;border:0;background:#f1effb;color:#7b70c7}
-#calcResult{padding:8px 10px;border-radius:8px;background:#f1effb}#calcResult>div{display:grid;grid-template-columns:1fr 1.2fr .9fr;gap:5px;align-items:center;margin:7px 0;font-size:12px}#calcResult b{text-align:right;font-size:13px}#calcResult small{text-align:right;font-size:11px;color:#77728f}#calcResult p{margin:8px 0 0;padding-top:7px;border-top:1px solid #e2def1;font-size:10px;line-height:1.7}
-.calc-actions{position:static;flex:0 0 auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e9eaf2;gap:9px;box-sizing:border-box}.calc-actions button{padding:10px;font-size:12px;border-radius:7px;min-height:39px}.calc-configuration{margin-bottom:0}
-`;style.textContent+=`
-.commission-sheet[open]{height:auto!important;max-height:min(88dvh,var(--calc-visible-height,88dvh))!important;min-height:0!important;width:min(100%,430px)!important;padding:0!important}
-.commission-sheet .calc-body{flex:0 1 auto!important;height:auto!important;min-height:0!important;overflow-y:auto!important;max-height:none!important;padding-bottom:10px!important}
-.commission-sheet .calc-actions{position:static!important;flex:0 0 auto!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
-.commission-sheet .calc-title,.commission-sheet .calc-handle{flex-shrink:0!important}
-@media(max-width:350px){.commission-sheet .calc-body{padding:8px}.commission-sheet .calc-module{padding:8px}.commission-sheet .calc-body label{font-size:11px;flex-wrap:wrap}.commission-sheet .calc-body input{width:74px!important}.commission-sheet .calc-body select{width:120px}.commission-sheet #calcResult b{font-size:15px!important}}
-@media(max-height:560px){.commission-sheet[open]{max-height:calc(var(--calc-visible-height,100dvh) - 8px)!important}.commission-sheet .calc-title{padding-bottom:5px}.commission-sheet .calc-body label{margin:5px 0}.commission-sheet .calc-module{padding:8px}.commission-sheet .calc-actions{padding-top:7px}}
+}
+function open(){
+  q('calcAmount').value=100;
+  q('poolA').value=document.getElementById('own').value;
+  q('poolB').value=document.getElementById('member').value;
+  compute();
+  sheet.showModal();
+  sheet.querySelector('.calc-body').scrollTop=0;
+}
+sheet.oninput=compute;
+q('calcFill').onclick=()=>{
+  document.getElementById('templateRule').value='pool';
+  document.getElementById('own').value=q('poolA').valueAsNumber;
+  document.getElementById('member').value=q('poolB').valueAsNumber;
+  document.getElementById('bonus').value='';
+  bindCalc();
+  sheet.close();
+};
+q('calcClose').onclick=()=>sheet.close();q('calcReset').onclick=()=>{q('calcAmount').value=100;q('poolA').value=q('poolB').value='';compute()};q('calcQuick').onclick=e=>{if(e.target.dataset.amount){q('calcAmount').value=e.target.dataset.amount;compute()}};sheet.onclick=e=>{if(e.target===sheet)sheet.close()};let touchY;sheet.querySelector('.calc-handle').ontouchstart=e=>touchY=e.touches[0].clientY;sheet.querySelector('.calc-handle').ontouchend=e=>{if(e.changedTouches[0].clientY-touchY>45)sheet.close()};sheet.onfocusin=e=>setTimeout(()=>e.target.scrollIntoView({block:'nearest',behavior:'smooth'}),200);
+function attach(){if(typeof state!=='undefined')return;let advanced=false,target=advanced?document.getElementById('ruleSelector'):document.getElementById('templateRule')?.closest('.card');if(!target)return;let existing=document.getElementById('openCommissionCalc');if(existing){existing.hidden=advanced&&state.role!=='leader';if(!advanced){let top=document.querySelector('.template-basic-module');if(top&&existing.parentElement!==top)top.append(existing);document.querySelectorAll('.template-calculator-trigger').forEach(b=>b.remove())}return}let b=document.createElement('button');b.id='openCommissionCalc';b.type='button';b.textContent='分成计算器';b.onclick=open;if(advanced){target.after(b);b.hidden=state.role!=='leader'}else (document.querySelector('.template-basic-module')||target).append(b)}new MutationObserver(attach).observe(document.getElementById('app')||document.querySelector('main'),{childList:true,subtree:true});attach();let style=document.createElement('style');style.textContent=`
+#openCommissionCalc{font-size:12px;color:#7669c3;margin:5px 0}
+.commission-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,430px);max-width:100%;padding:0;border:0;border-radius:24px 24px 0 0;overflow:hidden;background:white;color:#222840;box-shadow:0 -8px 48px #1b204422;font-variant-numeric:tabular-nums}
+.commission-sheet[open]{display:flex;flex-direction:column;max-height:min(90dvh,var(--calc-visible-height,90dvh))}
+.commission-sheet::backdrop{background:#161d385e;backdrop-filter:blur(3px)}
+.calc-handle{flex:none;height:20px;cursor:grab;touch-action:none}
+.calc-handle:after{content:'';display:block;background:#d8dae5;width:34px;height:4px;border-radius:6px;margin:8px auto}
+.calc-title,.calc-actions,.trial-row,.calc-body label,.calc-body h4{display:flex;align-items:center;justify-content:space-between}
+.calc-title{padding:0 18px 13px;flex:none}
+.commission-sheet .calc-title b{font-size:18px;letter-spacing:.3px}
+#calcClose{padding:0;width:30px;height:30px;min-height:0;border-radius:50%;font:20px/30px system-ui;color:#71788b;background:#f3f4f8;border:0}
+.calc-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 18px;scroll-padding:14px}
+.calc-summary{background:linear-gradient(115deg,#f1efff,#f4f7ff);padding:13px 14px 8px;border-radius:16px}
+.calc-body h4{margin:0 0 6px;font-size:14px;color:#343358}
+.calc-body h4 span{color:#727692;font-size:11px;font-weight:400}
+.commission-sheet #calcResult{overflow:auto;border-radius:0}
+#calcResult table{width:100%;white-space:nowrap;border-collapse:collapse}
+#calcResult :is(th,td){text-align:right;padding:5px 0;font-size:12px;font-weight:500;color:#6c718d}
+#calcResult th:first-child{text-align:left}
+#calcResult tbody th{color:#414661}
+#calcResult td{color:#272a48;font-weight:650;font-size:16px}
+#calcResult td.earned{color:#6353c9}
+#calcResult td[aria-label]{color:#9ca2bb}
+.trial-row{margin-top:7px;padding-top:8px;border-top:1px solid #dfdff3;gap:4px;flex-wrap:wrap}
+.commission-sheet .trial-row label{color:#636985;font-size:12px;gap:5px}
+.calc-body label>span,#calcQuick{display:flex;align-items:center;gap:4px}
+.commission-sheet .calc-body input{margin:0!important;box-sizing:border-box;padding:4px 8px!important;text-align:right;width:68px!important;border-radius:8px;background:#f5f6fa;border:1px solid transparent;height:34px;color:#333654}
+.calc-body input:focus{outline:2px solid #b9b1ff;background:white}
+.calc-body input::-webkit-inner-spin-button{appearance:none}
+.commission-sheet .calc-body #calcAmount{font-size:14px!important;font-weight:500;width:65px!important;height:30px;background:#fff}
+#calcQuick button{font-size:12px;font-weight:500;color:#6b708b;padding:0 6px;min-height:30px;background:none;border:0;border-radius:7px}
+#calcQuick button[aria-pressed=true]{background:#fff;color:#5845bd;box-shadow:0 1px 4px #44457914}
+.rates{padding:7px 3px 14px}
+.commission-sheet .rates label{font-size:14px;min-height:51px;color:#2c3149}
+.rates label+label{border-top:1px solid #f0f1f6}
+.rates label>span{gap:7px;color:#717890}
+#splitNote{font-size:12px;line-height:1.6;color:#6a7187;margin-top:3px}
+#splitNote.error{color:#bc423a}
+.calc-actions{flex:none;padding:11px 18px calc(12px + env(safe-area-inset-bottom));gap:10px;border-top:1px solid #eff0f6}
+.commission-sheet .calc-actions button{border:0;border-radius:11px;height:44px;font-size:14px}
+#calcReset{background:#f2f3f8;color:#555c74;flex:1}
+#calcFill{background:linear-gradient(110deg,#8276e0,#6c60cc);color:white;flex:2}
+#calcFill:disabled{opacity:.43}
+@media(max-width:365px){
+.calc-body{padding:0 12px}.calc-summary{padding:10px}
+#calcResult td{font-size:14px}#calcQuick button{padding:0 4px}
+.commission-sheet .calc-body #calcAmount{width:57px!important}
+}
 `;
 function updateVisibleHeight(){const viewport=window.visualViewport;const height=viewport?viewport.height:window.innerHeight;sheet.style.setProperty('--calc-visible-height',Math.max(120,height-12)+'px');if(viewport){sheet.style.bottom=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px'}}
 window.addEventListener('resize',updateVisibleHeight);if(window.visualViewport){window.visualViewport.addEventListener('resize',updateVisibleHeight);window.visualViewport.addEventListener('scroll',updateVisibleHeight)}updateVisibleHeight();
