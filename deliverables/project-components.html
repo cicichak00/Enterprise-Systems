@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目组件配置与预览</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5fa;color:#172340;font:14px/1.6 system-ui;margin:0}
+main{max-width:1100px;margin:5vh auto;display:grid;grid-template-columns:minmax(0,1fr) 393px;gap:24px;padding:16px}
+section,aside{padding:24px;background:white;border-radius:16px}aside{background:#edf1fa;border:1px solid #dee5f4}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{font-size:19px;margin:0}h3{color:#4056e8;border-bottom:2px solid;width:fit-content;padding:8px 0}
+p,small{color:#69758c}button,input,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #dce1ed;background:white}
+button{cursor:pointer;color:#4056e8}button:disabled{opacity:.45;cursor:default}button[type=submit]{background:#4056e8;color:white}
+article{background:#f7f9fd;border-radius:10px;margin:12px 0;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+article header,article label:last-child{grid-column:1/-1}input{width:100%;margin-top:4px}article button{color:#c23845;border:0;background:none;padding:0}
+footer{margin-top:22px}
+#cards { margin:0 16px 12px }
+#cards:empty{display:none}
+aside{padding:0;background:#f7f8fa;display:flex;flex-direction:column;height: min(850px,90vh);min-height:570px;overflow:hidden;position:sticky;top:20px}
+.top{display:flex;align-items:center;gap:12px;padding:16px}
+.logo{width:46px;height:46px;border-radius:10px;background:#316cf6;color:white;display:grid;place-items:center;font-size:24px}
+.reader{margin-bottom:10px;flex:1;overflow:auto;display:flex;flex-direction:column}
+.body{background:white;border-radius:12px;padding:16px 14px;margin:0 12px 12px;flex:none;min-height:150px;line-height:1.7;color:#20283d;overflow-wrap:anywhere}
+
+.dock{position:relative;flex-shrink:0;overflow:hidden;background:white;border-radius:14px 14px 0 0;box-shadow:0 -3px 12px rgba(34,52,95,.07);padding:0 16px 12px}
+.access{display:flex;align-items:center;gap:6px;margin:0 -16px;padding:0 16px;background:#eef2ff;border-bottom:1px solid #e2e8fa;color:#465069;font-size:clamp(11px,3.1vw,12px)}
+.access span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.channels{display:flex;align-items:center;flex-shrink:0}
+.channels b{line-height:40px;color:#4062cf;font-weight:500}
+.channels b+b:before{content:"";display:inline-block;height:11px;border-left:1px solid #d4daeb;margin:0 9px;vertical-align:middle}
+.note{text-align:center;color:#737d90;font-size:12px;line-height:34px}
+.top{padding:14px 16px}.logo{width:38px;height:38px;border-radius:8px}.top h2{font-size:18px}
+.body b{color:#303649}.body hr{margin:16px 0;border:0;border-top:1px solid #edf0f5}
+.actions{display:flex;gap:12px}.actions span{flex:1;background:#eef2ff;color:#5375ed;border-radius:10px;text-align:center;line-height:46px;font-weight:600}
+.actions span+span{background:#5375ed;color:white}
+@media(max-width:800px){aside{width:100%;max-width:393px;margin:auto}section,aside{min-width:0}}
+.project-links { display:flex; flex-direction:row; gap:10px; align-items:stretch }
+.link-card { display:flex; flex-direction:column; flex:1 1 0; max-width:150px; min-width:0; text-align:center; text-decoration:none; overflow-wrap:anywhere }
+.link-copy { display:flex; flex-direction:column; flex:1; align-items:center; justify-content:center; box-sizing:border-box; min-height:56px; padding:8px 5px; border-radius:14px; background:linear-gradient(115deg,#e8edff,#f0edfc); border:1px solid #e2e7f7; color:#2b529f; border-radius:7px }
+.link-sub,.link-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-width:0; font-size:14px; line-height:20px; font-weight:600; text-align:center; overflow-wrap:anywhere }
+.link-sub { margin-top:2px; color:#53638a; font-size:12px; line-height:16px; font-weight:400 }
+.link-title { color:#253557; font-weight:600 }
+pre{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:800px){main{grid-template-columns:1fr;margin:0}article{grid-template-columns:1fr}}
+article output{float:right;color:#687286;font-size:12px}
+</style>
+<main><section>
+<header><h2>编辑项目</h2><select id="project" aria-label="选择项目"><option value="示例项目 A">迅雷网盘</option><option value="示例项目 B">红果短剧APP-漫剧</option></select></header>
+<h3>企业号详情</h3>
+<form id="editor">
+<nav><b>组件配置 · <span id="count"></span>/3</b><button type="button" id="add">＋ 添加组件</button></nav>
+<p>选填，按添加顺序展示。删除全部组件并保存后，详情页隐藏该区域。</p>
+<div id="rows"></div>
+<footer><small id="status" role="status"></small><button type="button" id="resetBtn">取消</button><button type="submit">保存配置</button></footer>
+</form>
+<details><summary>查看接口数据</summary><pre id="payload"></pre></details>
+<button type="button" id="example" style="margin-top:16px">预览 3 个示例组件</button>
+<p>右侧为手机端样式预览，底部操作仅作展示。</p>
+</section><aside>
+<div class="top"><div class="logo" id="logo">网</div><div><h2 id="heading"></h2></div></div>
+<div class="reader"><div id="cards" class="project-links"></div>
+<div class="body" id="bodyCopy"><b>官方最新调整</b><br>文件失效功能提醒已上线，请及时查看文件状态。<hr><b>官方重要通知</b><br>请在网盘内留下联系方式，方便用户咨询下载和安装问题。</div>
+<div class="body" id="empty" style="text-align:center;color:#999;padding-top:44px">暂无详情</div></div>
+<div class="dock"><div id="tips"><div class="access"><span title="参与前需完成迅雷网盘开户">参与前需完成迅雷网盘开户</span><div class="channels"><b>快速签约</b><b>进入授权</b></div></div>
+<div class="note">该项目不需要回填</div></div>
+<div class="actions"><span>参与记录</span><span>立即参与</span></div></div>
+</aside></main>
+<template id="row"><article>
+<header><b></b><button type="button">删除</button></header>
+<label>标题<output></output><input data-limit="8" required pattern=".*\S.*" placeholder="如：推广教程"></label>
+<label>副标题<output></output><input data-limit="10" required pattern=".*\S.*" placeholder="如：查看操作步骤"></label>
+<label>链接<input type="url" required pattern="[Hh][Tt][Tt][Pp][Ss]?://.+" placeholder="https://" title="请填写 HTTP 或 HTTPS 链接"></label>
+</article></template>
+<script>
+const el=id=>document.getElementById(id)
+const key=()=>'project-components:'+el('project').value
+let items=[]
+function limitText(input){
+ const limit=Number(input.dataset.limit)
+ if(!limit)return
+ const chars=Array.from(input.value)
+ if(chars.length>limit)input.value=chars.slice(0,limit).join('')
+ input.previousElementSibling.textContent=Math.min(chars.length,limit)+'/'+limit
+}
+function preview(){
+ el('status').textContent='修改尚未保存'
+ el('example').hidden=items.length>0
+ el('cards').replaceChildren()
+ for(const item of items){
+  const card=document.createElement('a'), copy=document.createElement('div')
+  const title=document.createElement('strong'),sub=document.createElement('small')
+  title.textContent=item.title||'组件标题'
+  sub.textContent=item.subtitle||'组件副标题'
+  if(/^https?:\/\//i.test(item.url)){
+   card.href=item.url
+   card.target='_blank'
+   card.rel='noopener noreferrer'
+  }
+  card.className='link-card'
+  copy.className='link-copy'
+  title.className='link-title'
+  sub.className='link-sub'
+  copy.append(title,sub)
+  card.append(copy)
+  el('cards').append(card)
+ }
+ el('payload').textContent=JSON.stringify({project_components:items},null,2)
+}
+function render(){
+ el('count').textContent=items.length
+ el('add').disabled=items.length>=3
+ el('rows').replaceChildren()
+ items.forEach((item,i)=>{
+  const row=el('row').content.cloneNode(true)
+  row.querySelector('b').textContent='组件 '+(i+1)
+  row.querySelector('button').onclick=()=>{items.splice(i,1);render()}
+  row.querySelectorAll('input').forEach((input,j)=>{
+   const field=['title','subtitle','url'][j]
+   input.value=item[field]
+   const sync=()=>{
+    limitText(input)
+    item[field]=input.value.trim()
+   }
+   sync()
+   input.oninput=e=>{if(!e.isComposing){sync();preview()}}
+   input.oncompositionend=()=>{sync();preview()}
+  })
+  el('rows').append(row)
+ })
+ preview()
+}
+function load(){
+ const first=el('project').selectedIndex===0
+ const demo=first?[{title:'推广教程',subtitle:'新手入门',url:''},{title:'素材中心',subtitle:'领取素材',url:''}]:[]
+ items=JSON.parse(localStorage.getItem(key())||'null')??demo
+ el('heading').textContent=el('project').selectedOptions[0].text
+ el('logo').textContent=first?'网':'▶'
+ el('logo').style.background=first?'#316cf6':'#ff922f'
+ el('tips').hidden=el('bodyCopy').hidden=!first
+ el('empty').hidden=first
+ document.querySelector('.reader').scrollTop=0
+ render()
+ el('status').textContent='预览数据仅保存在本机浏览器'
+}
+el('example').onclick=()=>{
+ items=[['推广教程','新手入门'],['素材中心','领取素材'],['常见问题','操作答疑']].map(([title,subtitle])=>({title,subtitle,url:''}))
+ render()
+ el('status').textContent='示例未保存，点击取消可还原'
+}
+el('add').onclick=()=>{
+ if(items.length>=3)return
+ items.push({title:'',subtitle:'',url:''})
+ render()
+ el('rows').lastElementChild.querySelector('input').focus()
+}
+el('editor').onsubmit=e=>{
+ e.preventDefault()
+ localStorage.setItem(key(),JSON.stringify(items))
+ el('status').textContent='已保存到本机浏览器'
+}
+el('resetBtn').onclick=el('project').onchange=load
+load()
+</script></html>
