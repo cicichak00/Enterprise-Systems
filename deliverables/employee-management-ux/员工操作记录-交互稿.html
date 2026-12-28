@@ -41,6 +41,61 @@ header{height:48px}
 .brief .chev{grid-area:auto;font-size:17px}
 @media(max-width:350px){.event{padding:0 5px}.event .brief{grid-template-columns:51px 40px minmax(0,1fr) 32px 6px;gap:4px}.brief .outcome,.brief strong{font-size:12px}.brief .tag{font-size:11px}}
 </style>
+<style>
+.qaTop{max-width:1128px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:14px 12px 0;font-size:13px}
+.qaTop button,#qa button{background:#285cd6;color:white;border-radius:8px;padding:10px 14px}
+#qa{border:0;border-radius:18px;width:min(880px,96vw);padding:0;color:#192b46;max-height:90dvh}
+#qa::backdrop{background:#13213d88}
+#qa .bar{display:flex;justify-content:space-between;align-items:center;background:white;position:sticky;top:0;padding:14px 18px;border-bottom:1px solid #dde4ef}
+#qa .content{padding:16px 20px 30px;line-height:1.65}
+#qa h2{font-size:18px;margin:0}#qa p{margin:5px 0 12px}#qa .guide{background:#edf4ff;border-radius:10px;padding:14px;margin-bottom:16px}
+#qa details{border-bottom:1px solid #dbe3ee}#qa summary{padding:15px 0;cursor:pointer;font-weight:600}
+#qa .case{padding:14px 0;border-top:1px solid #e9edf3}#qa .case b{color:#2156b9}
+#qa .case div{margin-top:5px}#qa .case span{font-weight:600;color:#526781;margin-right:10px}
+@media(max-width:830px){.qaTop{padding:6px 12px;max-width:460px}.qaTop button{padding:7px 11px}article{height:calc(100dvh - 46px)}#qa .content{padding:12px}}
+</style>
+<div class="qaTop"><b>员工操作记录 · 交互稿</b><div><button id="devOpen">开发说明</button> <button id="qaOpen">测试用例</button></div></div>
+<style>
+#devOpen{background:#fff;color:#2556bd}
+#dev{position:fixed;inset:0 0 0 auto;margin:0;width:min(488px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;padding:0;color:#192b46;line-height:1.75;box-shadow:-8px 0 36px #1024561f}
+#dev::backdrop{background:#14274666}
+#dev[open]{animation:slideIn .18s ease-out}
+@keyframes slideIn{from{transform:translateX(100%)}}
+#dev .head{position:sticky;top:0;background:white;padding:18px 22px 0}
+#dev h2{font-size:19px;margin:0}
+#dev .row button{font-size:24px;width:36px}
+#dev .switch{display:flex;border-bottom:1px solid #dde5f0;margin-top:12px}
+#dev .switch button{flex:1;padding:10px}
+#dev button[aria-pressed=true]{color:#205acf;font-weight:600;box-shadow:inset 0 -3px #3166e8}
+#dev .copy{padding:18px 22px 34px}
+#dev .rule{background:#edf4ff;color:#234e9d;padding:14px;border-radius:10px}
+#dev h3{display:block;margin:20px 0 4px;font-size:15px}
+#dev p{margin:0;color:#465771}
+@media(max-width:420px){.qaTop b{font-size:0}.qaTop b:before{content:'操作记录';font-size:13px}.qaTop button{padding:7px 8px}}
+</style>
+<dialog id="dev" aria-label="开发说明">
+<div class="head"><div class="row"><h2>开发说明</h2><button aria-label="关闭开发说明" onclick="this.closest('dialog').close()">×</button></div>
+<div class="switch"><button aria-pressed="true">前端</button><button aria-pressed="false">后端</button></div></div>
+<div class="copy"><div class="rule"><b>数据与数据库一致 · 仅供查看</b><br>历史记录展示操作生效时的数据。打开、筛选、翻页和查看详情均不得修改业务配置或历史记录。</div>
+<div class="part">
+<h3>01　展示依据</h3><p>列表和详情使用服务端返回的同一操作标识。员工按 ID 区分，展示操作时的姓名、身份、关联组长和比例。禁止用当前配置、本地缓存或提交表单推算历史值。</p>
+<h3>02　列表与明细</h3><p>一行展示操作标签、员工或人数、变更摘要和时间。一次批量操作只展示一行，详情逐人展示旧值和新值。多项调整在详情中展示全部变化，包括联动关闭的钱包等配置。</p>
+<h3>03　分类与格式</h3><p>按员工与身份、分成与结算、收益与权限筛选。跨类操作在各相关分类可查，“全部”按操作标识去重。按约定的单位、精度和时区显示。0%、关闭和缺失值应明确区分，缺失显示“未记录”。</p>
+<h3>04　只读交互</h3><p>仅调用列表和详情查询。无编辑、删除、撤销、重新应用或已读写入。查询失败时提供重试，无记录时展示空状态。返回保留筛选和滚动位置，切换账号清空旧视图。</p>
+</div>
+<div class="part" hidden>
+<h3>01　数据来源与边界</h3><p>只读查询现有操作日志、批次和变更明细。沿用既有业务规则，不修改业务表、配置、历史数据或数据库结构。缺少历史快照或批次标识时明确标注数据缺口，不回填、不按时间猜测合并。</p>
+<h3>02　权限与关联</h3><p>服务端从登录态校验企业及企业主身份。列表、统计和详情均限定当前企业与操作人，按操作标识关联员工 ID 和变更项。禁止仅凭前端传入的员工 ID 或批次号返回详情。</p>
+<h3>03　核对生效结果</h3><p>仅展示已提交且实际生效的变化。核对身份与组长关系、各类分成、结算、收益台、钱包、工具开关及项目 ID。预设分成取入职时的生效值。历史新值对应当次提交结果，后续调整不能覆盖。</p>
+<h3>04　批量与分页</h3><p>先按操作标识去重分页，再查询员工明细。人数按实际生效的员工 ID 去重，失败或回滚项不计入。按操作时间及稳定标识倒序，确保列表与详情人数、字段、比例一致。</p>
+<h3>05　验收依据</h3><p>用同一企业、操作人和批次核对数据库快照、日志、接口和页面。查看前后业务数据和操作历史应保持不变。具体表名及字段映射以实际数据库为准。</p>
+</div></div></dialog>
+<dialog id="qa" aria-label="操作记录测试用例"><div class="bar"><h2>测试用例 · 数据一致性</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
+<div class="content"><div class="guide"><b>待执行 · 需使用测试环境和只读数据库权限</b>
+<p>原型使用示例数据。每条用例均需核对业务库、操作日志、接口返回和小程序显示。仅页面提示成功不能判定通过。</p>
+<b>统一核对步骤</b>
+<ol><li>记录企业、操作人、员工 ID 和操作时间，保留变更前的业务数据。批量操作逐人取值。</li><li>在小程序提交一次，记录请求标识及操作批次。提交完成后按企业、操作人及批次查日志，按员工 ID 查业务数据。字段名以实际库表为准。</li><li>逐项核对日志旧值与提交前快照、新值与本次提交后业务值。再核对接口与页面的员工、时间、变更项、数值和人数。统一时区及百分比单位。</li><li>重新进入页面复查。历史详情按操作发生时的值核对，后续修改不得覆盖。保留脱敏查询结果、接口响应和截图，任何一处不符均记为失败。缺少可查日志或批次关联时标记阻塞。</li></ol></div>
+<div id="qaCases"></div></div></dialog>
 <main></main><aside>交互演示 · 示例数据　｜　点击「操作记录」查看变动，切换分类，点击记录查看逐人明细</aside>
 <script>
 const users=[['林晓雨',10286,'组长',3260,978,30,'晓雨组'],['陈一帆',10273,'组员',2580,516,20,'晓雨组'],['周可欣',10261,'普通员工',1850,370,20,'未分组'],['叶青',10252,'普通员工',1260,315,25,'未分组']]
@@ -117,4 +172,45 @@ list.scrollTop=0
 q('.open').onclick=()=>show();back.onclick=()=>{if(detail)show(k,scroll);else q('.mask').hidden=true}
 if(n)show();if(n===2)openEvent(0)
 }
+const groups=[
+['核心配置',[
+['员工状态','将员工从在职改为离职，再按业务流程恢复在职。','核对 status 及两次变更前后值，确认同一员工的两条历史独立。','两条记录按时间倒序，最新状态与业务库一致。'],
+['身份与组长关联','普通员工转为组员，关联组长 A 并设置 15%，再改为组长 B，最后升为组长。','核对角色、leader_staff_id、关联分成及旧关系解除情况。','每次保存各一条，详情能追溯当时的组长及比例，换组不误报为身份变化。'],
+['入职预设','设置预设 20%，分别通过人工审核和自动入职加入员工，再把预设改为 30%。','核对两名员工入职时实际生效的比例及其来源，各有一次预设明细。','两份入职详情均保留 20%，后改预设不改历史。'],
+['个人分成','将个人分成从 25% 调至 30%，再调至 18%。','核对 commission_rate 最新值 18%，日志依次为 25→30、30→18。','首条历史仍以 30% 为结果，展示无百分比倍数错误。'],
+['组长与团队分成','同次将组长分成从 20% 调到 25%，团队分成从 15% 调到 10%。','分别核对 personal_commission_rate 和 team_commission_rate，确保字段未互换。','一条操作含两项变化，详情逐项匹配。'],
+['组员分成','组长分成 30%，将组员从 10% 调至 15%，再尝试设置 35%。','有效值为 15%，超限请求未修改组员或组长数据。','仅成功调整进入记录，不能出现 35% 成功明细。'],
+['结算和钱包联动','钱包已开启时将线上结算改成线下，再切回线上。','核对 settlement_method 和钱包实际开关，区分钱包可开启与已开启。','线下结算关联的钱包关闭在同次详情中，切回后按实际状态显示。'],
+['收益台及钱包','在线上结算下分别测试单开收益台、单开钱包、同步开启及关闭。','分别读取收益展示和钱包权限，核对未修改的字段不变。','单改仅显示相应项，同步修改只生成一条含两项的记录。'],
+['工具权限','开启和关闭快捷提词，缺少字节项目时再确认同步开放。','核对快捷提词开关及实际新增项目 ID 集合。','工具开关与数据库一致，同步开放的项目可在同次详情中查到。'],
+['项目配置','在已开放 A、B 的基础上关闭 A、开放 C。','按项目 ID 核对可用集合为 B、C，若存储禁用列表先转换为可用集合。','摘要开放 1 项、关闭 1 项，详情列明 C 和 A，未变的 B 不计入。']
+]],
+['批量与异常',[
+['多人不同旧值','选择分成分别为 10%、15%、20% 的三人，统一调整到 25%。','同一批次含三名不同员工，各自旧值正确，新值均为 25%。','列表仅一条 3 人，详情按员工 ID 逐人核对，不得复用第一人的旧值。'],
+['多项跨分类','同次修改组员身份、所属组长和分成。','核对同一行为标识下所有成功字段及对应员工。','全部仅一条，两个相关分类均指向相同详情。'],
+['部分成功','批量提交三人，模拟其中一人校验失败。','按实际事务结果核对。若两人提交，失败者原值不变；若整批回滚，三人均不变。','成功人数与实际提交人数一致，失败员工不计入成功明细；整批回滚无成功记录。'],
+['失败与回滚','模拟写入失败或事务回滚，重新读取。','业务值不变，成功日志增量为零。','刷新后不出现虚假记录。'],
+['重复提交与无变化','对同一请求模拟超时重试，再以原值保存。','同一请求只生效一次，原值保存不新增变更明细。','没有重复记录或相同值之间的变化。'],
+['连续操作','同一分钟对同一员工连续提交两次不同调整。','按独立操作标识和提交顺序核对，第二次旧值等于第一次新值。','分为两条，不能仅按员工和分钟合并。']
+]],
+['范围与展示',[
+['企业和操作人隔离','准备不同企业、不同操作人的同名员工数据，切换账号。','按企业 ID、操作人 ID、员工 ID 分别核对结果集。','只显示当前企业主范围内的记录，同名员工不串数据。'],
+['时间与分页','准备跨午夜、同秒多条及超过一页的数据，连续翻页。','按业务时区、提交时间和稳定排序标识核对操作 ID 序列。','日期分组正确，无遗漏、重复或乱序。'],
+['跨设备追溯','设备 A 提交后，用同一账号在设备 B 登录并打开历史。','对照同一批次的数据库日志和两端接口响应。','两端内容一致，清除本地缓存后仍能查询。'],
+['单行与只读','小屏下查看长昵称、批量、多项变更，进入详情后返回。','核对摘要人数与去重员工数、详情各项与日志一致，查看过程无业务写入。','列表不换行，详情可读完整值，返回保留分类和位置，无编辑、撤销或删除入口。']
+]]]
+const qa=document.getElementById('qa'),trigger=document.getElementById('qaOpen')
+let count=0
+document.getElementById('qaCases').innerHTML=groups.map(([name,items],i)=>`<details ${i===0?'open':''}><summary>${name}（${items.length}）</summary>${items.map(([title,steps,db,expect])=>`<div class="case"><b>TC-${String(++count).padStart(2,'0')}　${title}</b><div><span>操作</span>${steps}</div><div><span>数据库核对</span>${db}</div><div><span>预期结果</span>${expect}</div></div>`).join('')}</details>`).join('')
+trigger.textContent='测试用例（'+count+'）'
+trigger.onclick=()=>qa.showModal()
+const dev=document.getElementById('dev')
+const sides=dev.querySelectorAll('.switch button')
+sides.forEach((btn,i)=>btn.onclick=()=>{
+ sides.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ dev.querySelectorAll('.part').forEach((part,j)=>part.hidden=i!==j)
+ dev.scrollTop=0
+})
+document.getElementById('devOpen').onclick=()=>{dev.showModal();sides[0].click()}
+dev.onclick=e=>{if(e.target===dev&&e.clientX<dev.getBoundingClientRect().left)dev.close()}
 </script></html>
