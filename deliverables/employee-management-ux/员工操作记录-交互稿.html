@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>员工管理 · 操作记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9eef6;color:#172741;font:14px -apple-system,"PingFang SC",sans-serif}button,input{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}button:hover{color:#235cdf}main{display:flex;justify-content:center;gap:52px;padding:32px 0}section{width:375px}h3{font-size:16px;margin:0 0 14px}h3 span{color:#3866ce;font-size:13px;margin-right:10px}article{background:#f4f6fa;height:760px;border-radius:28px;box-shadow:0 14px 40px #233b6217;position:relative;overflow:hidden;display:flex;flex-direction:column;border:5px solid white}header,nav,.row,form,footer,.tabs{display:flex;align-items:center;justify-content:space-between}header{font-size:17px;height:58px;justify-content:center;font-weight:600}nav,.tabs{background:#e7edf6;padding:4px;border-radius:12px;margin:0 13px}nav b,nav span,.tabs button{flex:1;text-align:center;padding:9px 0}.active,nav b{background:white;border-radius:9px;color:#275ddd;box-shadow:0 2px 6px #1c396010;font-weight:600}form{background:white;margin:15px 13px 10px;padding:5px 9px 5px 12px;border-radius:11px;gap:8px}input{width:0;flex:1;outline:none;font-size:13px}svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}form button{font-size:13px;color:#295eda;font-weight:500}form button:first-of-type{background:#3166e8;color:white;padding:7px 12px;border-radius:8px}.tools{margin:0 15px 12px;color:#55647b;font-size:13px}.tools button:first-child{margin-right:14px}.cards,.logs{flex:1;overflow:auto;scrollbar-width:none}.card{background:white;margin:0 13px 11px;padding:15px;border-radius:15px}.avatar{width:39px;height:39px;display:grid;place-items:center;font-weight:600;font-size:17px;border-radius:50%;margin-right:10px}.name{flex:1;font-weight:600;font-size:15px}small,time{font-size:12px;color:#758299;font-weight:400}small{display:block;margin-top:5px}.badge,i{font-size:11px;font-style:normal;background:#eaf1ff;color:#315fc0;border-radius:5px;padding:3px 6px;margin-left:6px;font-weight:500}.green{color:#087961;background:#e3f6ef}.manage{background:#edf3ff;color:#2456cb;padding:7px 13px;border-radius:8px;font-size:13px}.stats{margin-top:14px;background:#f6f8fc;padding:11px;border-radius:9px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.stats small{margin:0 0 5px}.extra{padding-top:11px;color:#637189;font-size:12px}footer{background:white;padding:17px 28px 22px;color:#72809a;font-size:13px}footer b{color:#275ddd}.mask{position:absolute;inset:0;background:#12223d66;display:flex;align-items:end}.sheet{background:white;border-radius:23px 23px 0 0;height:78%;width:100%;display:flex;flex-direction:column;padding:10px 17px 14px}.sheet:before{content:'';margin:0 auto 13px;background:#dce2ea;width:38px;height:4px;border-radius:5px}.sheet strong{font-size:19px}.close{font-size:21px;background:#f2f5f9;border-radius:50%;width:29px;height:29px;color:#60708a}.tabs{margin:16px 0 4px;background:#f1f4f9}.log{padding:15px 0;border-bottom:1px solid #eaf0f6}.log i{margin:0;font-size:12px}.log b{display:block;margin:9px 0 6px;font-size:15px}.log small{display:inline;margin-left:8px}.detail{color:#4d5b72;font-size:13px}.detail em{font-style:normal;font-weight:600;color:#245bd6}.empty{text-align:center;color:#72809a;padding:52px 0}[hidden]{display:none!important}aside{text-align:center;color:#5e6f87;font-size:13px;padding-bottom:20px}
+@media(max-width:830px){main{padding:0}section{width:100%;max-width:460px}section+section,h3,aside{display:none}article{height:100dvh;border:none;border-radius:0}}
+.log{display:flex;gap:12px;align-items:flex-start;padding:18px 0}.log .avatar{flex:none;margin:0;width:36px;height:36px;font-size:15px}.sentence{font-size:15px;line-height:1.65;flex:1}.sentence strong{font-size:15px}.sentence em{font-style:normal;color:#235bd7;font-weight:600}.sentence small{display:block;margin:5px 0 0}.sheet>small{font-size:13px}.logs .note{text-align:center;color:#78869b;font-size:12px;padding:16px 0}.log{padding:15px 0}.sentence small{display:inline;margin-left:7px}.change{display:flex;align-items:center;justify-content:space-between;color:#53637c;font-size:14px;margin-top:5px}.change>span{color:#233450;font-variant-numeric:tabular-nums}.arrow{margin:0 9px;color:#8291a8}.sentence time{white-space:nowrap}main{gap:24px;flex-wrap:wrap}section{width:360px}.mask{background:#f4f6fa}.sheet{height:100%;border-radius:0;background:#f4f6fa;padding:0 12px max(12px,env(safe-area-inset-bottom))}.sheet:before,.sheet>small{display:none}.sheet>.row{position:relative;justify-content:center;min-height:54px}.sheet>.row:after,header:after{content:"•••  │  ⦿";position:absolute;right:4px;border:1px solid #d7dce5;border-radius:20px;font-size:12px;padding:5px 8px}header:after{right:12px}.close{position:absolute;left:0;width:42px;height:44px;background:none;color:#1d2a40;font-size:25px}.tabs{padding:0;margin:0 0 6px;background:none;flex-shrink:0}.tabs button{flex:auto;white-space:nowrap;font-size:13px;padding:12px 2px;border-radius:0}.tabs .active{background:none;box-shadow:inset 0 -3px #3166e8}.event,.entry,.summary{display:block;text-align:left;width:100%;background:white;margin:0 0 9px;padding:15px;border-radius:13px}.event:hover{background:#fafdff}.event strong,.entry strong{font-size:15px}.who{color:#566480;margin-top:9px;font-size:13px}.who em,.pair b{font-style:normal;color:#285fd8}.pair{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:13px;margin-top:10px}.pair>span{color:#65748d}.pair>div{text-align:right}.arrow{margin:0 3px}.summary{background:#e4edff;color:#204da9}.summary strong{font-size:16px}.entry time{margin-left:6px}.entry .pair{border-top:1px solid #eff2f7;padding-top:12px}.logs{min-height:0}.sheet>.row strong{font-size:17px}@media(max-width:1129px) and (min-width:831px){section:last-child{display:none}}@media(max-width:830px){section{width:100%}}@media(max-width:350px){.event,.entry{padding:12px}.tabs button{font-size:12px}.sheet{padding-inline:9px}.who{font-size:12px}}
+
+/* Compact mobile history */
+.sheet{padding-inline:10px}
+.sheet>.row{min-height:46px}
+.tabs{margin:0 0 6px}
+.tabs button{padding:10px 1px}
+.logs{border-radius:12px}
+.event,.entry{margin:0;background:white;border-radius:0;padding:11px 13px;border-bottom:1px solid #edf0f5;min-height:54px}
+.event:first-child,.entry:first-child{border-radius:12px 12px 0 0}
+.entry:last-child{border-radius:0 0 12px 12px;border:0}
+.event strong,.entry strong{font-size:14px;line-height:20px}
+.who,.pair{margin-top:4px;line-height:19px}
+.event small{margin-top:3px}
+.summary{padding:10px 13px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.summary strong{font-size:15px}
+.summary small{margin:0}
+.entry .pair{padding:0;margin-top:5px;border:0;line-height:21px}
+.card{margin:0 11px 7px;padding:12px}
+.stats{margin-top:9px;padding:8px 10px;font-size:15px}
+.stats small{margin-bottom:3px}
+form{margin:10px 11px 8px}
+.tools{margin-bottom:9px}
+header{height:48px}
+@media(max-width:350px){.event,.entry{padding:10px}.who,.pair{font-size:12px}.arrow{margin:0}.summary small{font-size:11px}}
+ 
+.logs{border-radius:0}.day{padding:10px 4px 7px;color:#62718a;font-size:12px;font-weight:600}.day:first-child{padding-top:4px}
+.day+.event{border-radius:12px 12px 0 0}.event:has(+.day),.event:has(+.note){border-radius:0 0 12px 12px;border:0}.day+.event:has(+.day),.day+.event:has(+.note){border-radius:12px}
+.event{padding:10px 11px}.brief{display:grid;grid-template-columns:60px 1fr auto 9px;align-items:center;column-gap:9px;row-gap:3px}.brief strong{font-size:14px}.brief time{font-variant-numeric:tabular-nums}.chev{grid-column:4;grid-row:1/3;color:#8996aa;font-size:20px}.tag{font-size:12px;line-height:22px;text-align:center;border-radius:5px;font-weight:500}.cat1{background:#ecf0ff;color:#465cb4}.cat2{background:#e2f6f0;color:#087360}.cat3{background:#f3ecff;color:#7352a7}.outcome{grid-column:2/4;font-size:13px;color:#475870;line-height:19px}.outcome span{color:#96a1b4}.outcome b{color:#235cdc}.outcome small{display:inline-block;margin:0 0 0 8px;font-size:11px;color:#65748a;background:#f3f5f9;padding:0 5px;border-radius:4px}.entry.single{display:flex;align-items:center;justify-content:space-between;min-height:54px}.single .pair{margin:0;font-size:14px}.single .pair>span{display:none}.idline time{margin-left:5px}.entry.single time{font-size:11px}.tabs{margin:0 0 4px}
+@media(max-width:350px){.brief{column-gap:6px}.event{padding:9px}.entry.single{padding:9px}.single .pair{font-size:13px}}
+ 
+.event{padding:0 9px;min-height:48px}
+.event .brief{display:grid;grid-template-columns:56px 48px minmax(0,1fr) 34px 7px;gap:6px;white-space:nowrap;align-items:center}
+.brief .tag{font-size:12px;line-height:23px}
+.brief strong,.brief .outcome{font-size:13px;overflow:hidden;text-overflow:ellipsis;grid-column:auto}
+.brief time{font-size:11px;text-align:right}
+.brief .chev{grid-area:auto;font-size:17px}
+@media(max-width:350px){.event{padding:0 5px}.event .brief{grid-template-columns:51px 40px minmax(0,1fr) 32px 6px;gap:4px}.brief .outcome,.brief strong{font-size:12px}.brief .tag{font-size:11px}}
+</style>
+<main></main><aside>交互演示 · 示例数据　｜　点击「操作记录」查看变动，切换分类，点击记录查看逐人明细</aside>
+<script>
+const users=[['林晓雨',10286,'组长',3260,978,30,'晓雨组'],['陈一帆',10273,'组员',2580,516,20,'晓雨组'],['周可欣',10261,'普通员工',1850,370,20,'未分组'],['叶青',10252,'普通员工',1260,315,25,'未分组']]
+const tabs=['全部','员工与身份','分成与结算','收益与权限']
+const logs=[
+['今天 16:32','调整个人分成',[[0,[2,'个人分成','25%','30%']],[1,[2,'个人分成','15%','20%']],[2,[2,'个人分成','18%','20%']],[3,[2,'个人分成','20%','25%']]]],
+['今天 15:20','变更身份及分成',[[1,[1,'身份','普通员工','组员'],[1,'所属组长','未关联','林晓雨'],[2,'组员分成','未设置','15%']]]],
+['今天 14:06','开启收益台和钱包',[[1,[3,'收益台','关闭','开启'],[3,'钱包','关闭','开启']],[3,[3,'收益台','关闭','开启'],[3,'钱包','关闭','开启']]]],
+['今天 11:40','调整结算方式',[[2,[2,'结算方式','线上结算','线下结算'],[3,'钱包','开启','关闭']]]],
+['今天 10:24','办理离职',[[4,[1,'员工状态','在职','离职']]]],
+['昨天 18:36','调整工具权限',[[0,[3,'快捷提词','关闭','开启']],[2,[3,'快捷提词','关闭','开启']]]],
+['昨天 17:30','调整项目配置',[[2,[3,'番茄小说','关闭','开放'],[3,'漫剧','开放','关闭']]]],
+['昨天 16:10','调整组长分成',[[0,[2,'组长分成','20%','25%'],[2,'团队分成','15%','10%']]]],
+['昨天 12:13','员工入职',[[3,[1,'员工状态','未入职','在职'],[2,'个人分成（入职预设）','','20%']]]],
+['12月18日 12:00','变更身份',[[0,[1,'身份','普通员工','组长'],[2,'组长分成','未设置','20%']]]],
+['12月17日 11:30','开启收益台',[[2,[3,'收益台','关闭','开启']]]],
+['12月16日 09:02','开启钱包',[[0,[3,'钱包','关闭','开启']]]]
+]
+const people=[...users,['许宁',10241]]
+for(let n=0;n<3;n++){
+const root=document.createElement('section');document.querySelector('main').append(root)
+root.innerHTML=`<h3><span>0${n+1}</span>${['员工管理','操作记录','批量操作详情'][n]}</h3><article><header>经营中心</header><nav><b>员工管理</b><span>任务管理</span><span>收益管理</span></nav>
+<form><svg viewBox="0 0 24 24" style="color:#8592a6"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input placeholder="输入 ID 或昵称"><button>搜索</button><button type="button" class="open"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2"/></svg> 操作记录</button></form>
+<div class="row tools"><div><button class="sort">收益降序 ﹀</button><span>批量操作 ﹀</span></div><button class="expand">全部展开</button></div><div class="cards"></div><footer><span>首页</span><b>经营中心</b><span>工作台</span><span>我的</span></footer>
+<div class="mask" hidden><div class="sheet" role="dialog" aria-label="操作记录"><div class="row"><strong>操作记录</strong><button class="close" aria-label="关闭">×</button></div><small></small><div class="tabs">${tabs.map(t=>`<button>${t}</button>`).join("")}</div><div class="logs"></div></div></div></article>`
+const q=s=>root.querySelector(s)
+let expanded=false,desc=true
+function cards(){
+const key=q('input').value.trim()
+q('.cards').innerHTML=users.filter(u=>u[0].includes(key)||String(u[1]).includes(key)).sort((a,b)=>desc?b[3]-a[3]:a[3]-b[3]).map(([name,id,role,a,b,c,g],i)=>`<div class="card"><div class="row"><div class="avatar" style="background:${['#deebff','#e3f6ef','#f0e8ff','#ffecd4'][i]}">${name[0]}</div><div class="name">${name}<i class="${i%2?'green':''}">${role}</i><small>协作 ID　${id}</small></div><span class="manage">管理</span></div><div class="row stats"><div><small>推广收益</small>¥${a.toLocaleString()}</div><div><small>企业主收益</small>¥${b}</div><div><small>分成比例</small>${c}%</div></div>${expanded?'<div class="extra row"><span>关联小组 · '+g+'</span><span>在职 · 线上结算</span></div>':''}</div>`).join('')||'<div class="empty">未找到匹配的员工</div>'
+}
+cards();q('form').onsubmit=e=>{e.preventDefault();cards()};q('input').oninput=cards
+q('.sort').onclick=e=>{desc=!desc;e.target.textContent=desc?'收益降序 ﹀':'收益升序 ︿';cards()}
+q('.expand').onclick=e=>{expanded=!expanded;e.target.textContent=expanded?'全部收起':'全部展开';cards()}
+const sheet=q('.sheet'),list=q('.logs')
+const title=q('.sheet strong'),bar=q('.tabs'),back=q('.close')
+const summary=document.createElement('div')
+bar.after(summary)
+let k=0,scroll=0,detail=false
+function header(text){title.textContent=text;back.textContent=detail?'‹':'×';back.setAttribute('aria-label',detail?'返回记录':'关闭')}
+function values([cat,label,from,to]){
+return `<div class="pair"><span>${label}</span><div>${from?from+' <span class="arrow">→</span> ':''}<b>${to}</b></div></div>`
+}
+function show(index=0,offset=0){
+k=index;detail=false;header('操作记录');bar.hidden=false;summary.innerHTML=''
+q('.mask').hidden=false
+root.querySelectorAll('.tabs button').forEach((b,i)=>{b.classList.toggle('active',i===k);b.onclick=()=>show(i)})
+list.innerHTML=''
+logs.forEach(([time,action,rows],id)=>{
+if(k&&!rows.some(r=>r.slice(1).some(c=>c[0]===k)))return
+const [u,...changes]=rows[0],batch=rows.length>1
+const btn=document.createElement('button')
+btn.className='event'
+const labels=['个人分成','身份','收益','结算','状态','工具','项目','组长分成','状态','身份','收益','收益']
+const results=['20%–30%','普通员工 → 组员','开通收益台和钱包','线上 → 线下','在职 → 离职','开启快捷提词','开放1项 · 关闭1项','20% → 25%','已入职','普通员工 → 组长','开启收益台','开启钱包']
+const day=time.split(' ')[0]
+if(list.lastElementChild?.dataset.day!==day)list.insertAdjacentHTML('beforeend','<div class="day">'+day+'</div>')
+btn.dataset.day=day
+const person=batch?rows.length+' 人':people[u][0]
+const result=results[id]
+btn.innerHTML=`<div class="brief"><span class="tag cat${changes[0][0]}">${labels[id]}</span><strong>${person}</strong><div class="outcome">${result.split(' → ').map((v,i)=>i?'<b>'+v+'</b>':v).join(' <span>→</span> ')}</div><time>${time.split(' ')[1]}</time><span class="chev">›</span></div>`
+btn.onclick=()=>openEvent(id)
+list.append(btn)
+})
+list.insertAdjacentHTML('beforeend','<div class="note">已显示全部记录</div>');list.scrollTop=offset
+}
+function openEvent(id){
+scroll=list.scrollTop;detail=true;header('操作详情');bar.hidden=true
+const [time,action,rows]=logs[id]
+summary.innerHTML=`<div class="summary"><strong>${action}</strong><small>${time}　·　共 ${rows.length} 名员工</small></div>`
+list.innerHTML=rows.map(([u,...changes])=>`<div class="entry ${id===0?'single':''}"><div class="idline"><strong>${people[u][0]}</strong> <time>ID ${people[u][1]}</time></div>${changes.map(values).join('')}</div>`).join('')
+list.scrollTop=0
+}
+q('.open').onclick=()=>show();back.onclick=()=>{if(detail)show(k,scroll);else q('.mask').hidden=true}
+if(n)show();if(n===2)openEvent(0)
+}
+</script></html>
